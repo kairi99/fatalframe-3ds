@@ -1,0 +1,31 @@
+; 2D path of the citro3d backend (task 2.4b): BkVertex -> clip space.
+; projection rows are built by the backend (tilted ortho for x/y, z = -(z*k + c) so that the depth buffer holds the GS z).
+; texcoord0 = (tca . (u,v,1), tcb . (u,v,1)): identity (1,0,0) (0,1,0) for ordinary textures; a draw that samples the display image (task 3.4) maps the picture's u,v to the
+; tilted 240x400 framebuffer copy (docs/phase3/3.4-backend-defects.md).
+.fvec projection[4]
+.fvec tca, tcb
+.constf ones(1.0, 1.0, 1.0, 1.0)
+.constf inv255(0.00392156862745098, 0.00392156862745098, 0.00392156862745098, 0.00392156862745098)
+.out outpos position
+.out outtc0 texcoord0
+.out outclr color
+.alias inpos v0
+.alias intex v1
+.alias incol v2
+.proc main
+	mov r0.xyz, inpos
+	mov r0.w, ones
+	dp4 outpos.x, projection[0], r0
+	dp4 outpos.y, projection[1], r0
+	dp4 outpos.z, projection[2], r0
+	dp4 outpos.w, projection[3], r0
+	mov r1.xy, intex
+	mov r1.z, ones
+	; every component of an output register must be written: a real PICA200 never finishes the draw otherwise (console runs 34h6/34h7, PLAN.md 2026-11-11); Azahar does not care
+	dp3 r2.x, tca, r1
+	dp3 r2.y, tcb, r1
+	mov r2.zw, ones
+	mov outtc0, r2
+	mul outclr, inv255, incol
+	end
+.end

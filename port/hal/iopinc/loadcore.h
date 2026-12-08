@@ -1,0 +1,3 @@
+#ifndef PORT_IOP_LOADCORE_H
+#define PORT_IOP_LOADCORE_H
+#endif

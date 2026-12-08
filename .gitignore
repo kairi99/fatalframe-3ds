@@ -1,0 +1,39 @@
+# Game data: never commit
+*.iso
+*.ISO
+*.bin
+*.BIN
+*.IRX
+*.PSS
+SLUS_*
+/disc/
+/assets/
+/sd/
+/oracle/
+
+third_party/_ref/
+
+# Build output
+build*/
+*.3dsx
+*.elf
+*.smdh
+*.cia
+.venv/
+__pycache__/
+
+# Console firmware and local settings: never commit
+*.cdc
+*.firm
+/firmware/
+.claude/settings.local.json
+
+/save/
+*.mcd
+*.ps2
+*.psu
+
+# generated from your own disc, never commit
+/port/compat/layout_asserts.*
+/port/compat/layout_asserts_skipped.txt
+/port/tests/gfx/vectors.h

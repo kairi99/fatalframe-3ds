@@ -1,0 +1,5011 @@
+[
+ {
+  "id": "ul_math_0",
+  "file": "src/common/ul_math.c",
+  "line": 10,
+  "manual": false,
+  "asm": [
+   "lqc2      $vf10,%1",
+   "lqc2      $vf11,%2",
+   "vmul.xyz  $vf10, $vf10, $vf11",
+   "sqc2      $vf10,%0"
+  ],
+  "ops": [
+   {
+    "expr": "v1[0][0]",
+    "con": "m",
+    "out": true,
+    "role": "mem"
+   },
+   {
+    "expr": "v0[0][0]",
+    "con": "m",
+    "out": false,
+    "role": "mem"
+   },
+   {
+    "expr": "v0[0][0]",
+    "con": "m",
+    "out": false,
+    "role": "mem"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 4,
+  "fast": {
+   "min_exp": -48,
+   "n_guard": 6,
+   "n_obs": 3,
+   "regs_written": [
+    10,
+    11
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "effect_obj_0",
+  "file": "src/graphics/graph2d/effect_obj.c",
+  "line": 306,
+  "manual": false,
+  "asm": [
+   "qmtc2  %0, $vf12",
+   "vrinit R,  $vf12x"
+  ],
+  "ops": [
+   {
+    "expr": "x",
+    "con": "r",
+    "out": false,
+    "role": "bits"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 2,
+  "fast": null,
+  "fast_reason": "instruction port_vu0_vrinit(12, 0);"
+ },
+ {
+  "id": "effect_obj_1",
+  "file": "src/graphics/graph2d/effect_obj.c",
+  "line": 315,
+  "manual": false,
+  "asm": [
+   "lqc2 $vf8,  0x00(%0)",
+   "lqc2 $vf9,  0x10(%0)",
+   "lqc2 $vf10, 0x20(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "v0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 3,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [
+    8,
+    9,
+    10
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "effect_obj_2",
+  "file": "src/graphics/graph2d/effect_obj.c",
+  "line": 324,
+  "manual": false,
+  "asm": [
+   "lqc2         $vf12,     0(%1)",
+   "vmulz.xy     $vf12xy,   $vf12xy,  $vf8z",
+   "vmulaw.xyzw  ACCxyzw,   $vf7xyzw, $vf0w",
+   "vmaddaz.xyzw ACCxyzw,   $vf6xyzw, $vf12z",
+   "vmadday.xyzw ACCxyzw,   $vf5xyzw, $vf12y",
+   "vmaddx.xyzw  $vf13xyzw, $vf4xyzw, $vf12x",
+   "vdiv         Q,         $vf0w,    $vf13w",
+   "vwaitq",
+   "vmulq.xyz    $vf13xyz,  $vf13xyz, Q",
+   "vsub.xy      $vf13xy,   $vf13xy,  $vf8xy",
+   "vmaxx.x      $vf13x,    $vf13x,   $vf9x",
+   "vminiy.x     $vf13x,    $vf13x,   $vf9y",
+   "vmaxz.y      $vf13y,    $vf13y,   $vf9z",
+   "vminiw.y     $vf13y,    $vf13y,   $vf9w",
+   "vmulq.xy     $vf14xy,   $vf10xy,  Q",
+   "vmul.xy      $vf13xy,   $vf13xy,  $vf14xy",
+   "vmulq.z      $vf13z,    $vf10z,   Q",
+   "vmulw.xyz    $vf13xyz,  $vf13xyz, $vf10w",
+   "sqc2         $vf13,     0(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "v0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v1",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 19,
+  "fast": {
+   "min_exp": -120,
+   "n_guard": 30,
+   "n_obs": 15,
+   "regs_written": [
+    12,
+    13,
+    14
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "effect_obj_3",
+  "file": "src/graphics/graph2d/effect_obj.c",
+  "line": 351,
+  "manual": false,
+  "asm": [
+   "lqc2         $vf12, 0(%0)",
+   "vmulax.xyzw  ACC,   $vf4,   $vf12x",
+   "vmadday.xyzw ACC,   $vf5,   $vf12y",
+   "vmaddaz.xyzw ACC,   $vf6,   $vf12z",
+   "vmaddw.xyzw  $vf13, $vf7,   $vf0w",
+   "vmulax.xyzw  ACC,   $vf8,   $vf12x",
+   "vmadday.xyzw ACC,   $vf9,   $vf12y",
+   "vmaddaz.xyzw ACC,   $vf10,  $vf12z",
+   "vmaddw.xyzw  $vf14, $vf11,  $vf0w",
+   "vdiv         Q,     $vf0w,  $vf13w",
+   "vnop",
+   "vnop",
+   "vclipw.xyz   $vf14, $vf14w",
+   "vnop",
+   "vnop",
+   "vnop",
+   "vwaitq",
+   "vmulq.xyz    $vf13, $vf13,  Q",
+   "vnop",
+   "vftoi4.xy    $vf13, $vf13",
+   "vnop",
+   "vftoi0.z     $vf13, $vf13",
+   "vnop",
+   "sqc2         $vf13, 0x0(%1)",
+   "cfc2         %2,    $vi18"
+  ],
+  "ops": [
+   {
+    "expr": "vf",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "vi",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "ret",
+    "con": "r",
+    "out": true,
+    "role": "out"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 25,
+  "fast": {
+   "min_exp": -120,
+   "n_guard": 35,
+   "n_obs": 13,
+   "regs_written": [
+    12,
+    13,
+    14
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "effect_obj_4",
+  "file": "src/graphics/graph2d/effect_obj.c",
+  "line": 2403,
+  "manual": false,
+  "asm": [
+   "lqc2 $vf8,  0x00(%0)",
+   "lqc2 $vf9,  0x10(%0)",
+   "lqc2 $vf10, 0x20(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "params",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 3,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [
+    8,
+    9,
+    10
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "effect_obj_5",
+  "file": "src/graphics/graph2d/effect_obj.c",
+  "line": 2412,
+  "manual": false,
+  "asm": [
+   "lqc2         $vf12, 0x0(%0)",
+   "vmulz.xy     $vf12, $vf12,  $vf8z",
+   "vmulaw.xyzw  ACC,   $vf7,   $vf0w",
+   "vmaddaz.xyzw ACC,   $vf6,   $vf12z",
+   "vmadday.xyzw ACC,   $vf5,   $vf12y",
+   "vmaddx.xyzw  $vf13, $vf4,   $vf12x",
+   "vdiv         Q,     $vf0w,  $vf13w",
+   "vwaitq",
+   "vmulq.xyz    $vf13, $vf13,  Q",
+   "vsub.xy      $vf13, $vf13,  $vf8",
+   "vmaxx.x      $vf13, $vf13,  $vf9x",
+   "vminiy.x     $vf13, $vf13,  $vf9y",
+   "vmaxz.y      $vf13, $vf13,  $vf9z",
+   "vminiw.y     $vf13, $vf13,  $vf9w",
+   "vmulq.xy     $vf14, $vf10,  Q",
+   "vmul.xy      $vf13, $vf13,  $vf14",
+   "vmulq.z      $vf13, $vf10,  Q",
+   "vmulw.xyz    $vf13, $vf13,  $vf10w",
+   "sqc2         $vf13, 0x0(%1)"
+  ],
+  "ops": [
+   {
+    "expr": "vt",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "stq",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 19,
+  "fast": {
+   "min_exp": -120,
+   "n_guard": 30,
+   "n_obs": 15,
+   "regs_written": [
+    12,
+    13,
+    14
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "effect_oth_0",
+  "file": "src/graphics/graph2d/effect_oth.c",
+  "line": 1179,
+  "manual": false,
+  "asm": [
+   "lqc2 $vf4,  0(%0)",
+   "lqc2 $vf5,  0x10(%0)",
+   "lqc2 $vf6,  0x20(%0)",
+   "lqc2 $vf7,  0x30(%0)",
+   "lqc2 $vf28, 0x00(%1)",
+   "lqc2 $vf29, 0x10(%1)",
+   "lqc2 $vf30, 0x20(%1)",
+   "lqc2 $vf31, 0x30(%1)"
+  ],
+  "ops": [
+   {
+    "expr": "local_screen",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "local_clip",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 8,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [
+    4,
+    5,
+    6,
+    7,
+    28,
+    29,
+    30,
+    31
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "effect_oth_1",
+  "file": "src/graphics/graph2d/effect_oth.c",
+  "line": 1190,
+  "manual": false,
+  "asm": [
+   "lqc2 $vf3,  0(%0)",
+   "lqc2 $vf1,  0(%1)",
+   "lqc2 $vf25, 0(%2)",
+   "lqc2 $vf26, 0(%3)",
+   "lqc2 $vf19, 0(%4)",
+   "lqc2 $vf24, 0(%5)"
+  ],
+  "ops": [
+   {
+    "expr": "particle_size",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "warp_add",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "st_add",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "st_scale",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "ones",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "screen_size",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 6,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [
+    1,
+    3,
+    19,
+    24,
+    25,
+    26
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "effect_oth_2",
+  "file": "src/graphics/graph2d/effect_oth.c",
+  "line": 1216,
+  "manual": false,
+  "asm": [
+   "lqc2         $vf8,     0x00(%1)",
+   "lqc2         $vf22,    0x10(%1)",
+   "vmulax.xyzw  ACC,      $vf28,   $vf8x",
+   "vmadday.xyzw ACC,      $vf29,   $vf8y",
+   "vmaddaz.xyzw ACC,      $vf30,   $vf8z",
+   "vmaddw.xyzw  $vf12,    $vf31,   $vf8w",
+   "vclipw.xyz   $vf12xyz, $vf12w",
+   "vnop",
+   "vnop",
+   "vnop",
+   "vnop",
+   "vnop",
+   "cfc2         %0,       $vi18"
+  ],
+  "ops": [
+   {
+    "expr": "clip_flags",
+    "con": "r",
+    "out": true,
+    "role": "out"
+   },
+   {
+    "expr": "p",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 13,
+  "fast": {
+   "min_exp": -72,
+   "n_guard": 20,
+   "n_obs": 8,
+   "regs_written": [
+    8,
+    12,
+    22
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "effect_oth_3",
+  "file": "src/graphics/graph2d/effect_oth.c",
+  "line": 1234,
+  "manual": false,
+  "asm": [
+   "vmulax.xyzw  ACC,   $vf4,  $vf8x",
+   "vmadday.xyzw ACC,   $vf5,  $vf8y",
+   "vmaddaz.xyzw ACC,   $vf6,  $vf8z",
+   "vmaddw.xyzw  $vf12, $vf7,  $vf8w",
+   "vdiv         Q,     $vf0w, $vf12w",
+   "vwaitq",
+   "vmulq.xyzw   $vf12, $vf12, Q",
+   "vmulq.xyz    $vf9,  $vf3,  Q",
+   "vadd.xyzw    $vf14, $vf12, $vf25",
+   "vadd.xyzw    $vf27, $vf14, $vf1",
+   "vsub.xyzw    $vf13, $vf27, $vf9",
+   "vsub.xyzw    $vf13, $vf13, $vf19",
+   "vmax.xyzw    $vf13, $vf13, $vf0",
+   "vadd.xyzw    $vf14, $vf27, $vf9",
+   "vadd.xyzw    $vf14, $vf14, $vf19",
+   "vmini.xyzw   $vf14, $vf14, $vf24"
+  ],
+  "ops": [],
+  "gprs": [],
+  "n_insn": 16,
+  "fast": {
+   "min_exp": -120,
+   "n_guard": 36,
+   "n_obs": 28,
+   "regs_written": [
+    9,
+    12,
+    13,
+    14,
+    27
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "effect_oth_4",
+  "file": "src/graphics/graph2d/effect_oth.c",
+  "line": 1271,
+  "manual": false,
+  "asm": [
+   "vftoi0.xyzw $vf22, $vf22",
+   "sqc2        $vf22, 0x00(%0)",
+   "vmove.w     $vf22, $vf19",
+   "sqc2        $vf22, 0x30(%0)",
+   "vmove.w     $vf9,  $vf19",
+   "vmul.xyzw   $vf8,  $vf9,    $vf26",
+   "vmove.xyzw  $vf14, $vf8",
+   "vmove.y     $vf8,  $vf0",
+   "vmove.x     $vf14, $vf0",
+   "vmove.xyzw  $vf22, $vf9",
+   "vmove.y     $vf9,  $vf0",
+   "vmove.x     $vf22, $vf0",
+   "vmove.z     $vf27, $vf19",
+   "vmul.xy     $vf27, $vf27,   $vf26",
+   "sqc2        $vf27, 0x10(%0)",
+   "vftoi4.xyzw $vf13, $vf12",
+   "sqc2        $vf13, 0x20(%0)",
+   "vsub.xyzw   $vf13, $vf27,   $vf14",
+   "sqc2        $vf13, 0x40(%0)",
+   "vsub.xyzw   $vf10, $vf12,   $vf22",
+   "vftoi4.xyzw $vf13, $vf10",
+   "sqc2        $vf13, 0x50(%0)",
+   "vadd.xyzw   $vf13, $vf27,   $vf8",
+   "sqc2        $vf13, 0x60(%0)",
+   "vadd.xyzw   $vf10, $vf12,   $vf9",
+   "vftoi4.xyzw $vf13, $vf10",
+   "sqc2        $vf13, 0x70(%0)",
+   "vadd.xyzw   $vf13, $vf27,   $vf14",
+   "sqc2        $vf13, 0x80(%0)",
+   "vadd.xyzw   $vf10, $vf12,   $vf22",
+   "vftoi4.xyzw $vf13, $vf10",
+   "sqc2        $vf13, 0x90(%0)",
+   "vsub.xyzw   $vf13, $vf27,   $vf8",
+   "sqc2        $vf13, 0xa0(%0)",
+   "vsub.xyzw   $vf13, $vf12,   $vf9",
+   "vftoi4.xyzw $vf13, $vf13",
+   "sqc2        $vf13, 0xb0(%0)",
+   "vsub.xyzw   $vf13, $vf27,   $vf14",
+   "sqc2        $vf13, 0xc0(%0)",
+   "vsub.xyzw   $vf13, $vf12,   $vf22",
+   "vftoi4.xyzw $vf13, $vf13",
+   "sqc2        $vf13, 0xd0(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "&d[n]",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 42,
+  "fast": {
+   "min_exp": -72,
+   "n_guard": 16,
+   "n_obs": 46,
+   "regs_written": [
+    8,
+    9,
+    10,
+    13,
+    14,
+    22,
+    27
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "effect_scr_0",
+  "file": "src/graphics/graph2d/effect_scr.c",
+  "line": 821,
+  "manual": false,
+  "asm": [
+   "lqc2       vf12,0(%1)",
+   "lqc2       vf13,0x10(%1)",
+   "vftoi4.xy  vf12xy,$vf12xy",
+   "vftoi4.xyz vf13xyz,$vf13xyz",
+   "vmulx.zw   vf12zw,$vf12zw,$vf0x",
+   "sqc2       vf13,0x10(%0)",
+   "sqc2       vf12,0(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "dst",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "src",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 7,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 2,
+   "n_obs": 2,
+   "regs_written": [
+    12,
+    13
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "effect_sub_0",
+  "file": "src/graphics/graph2d/effect_sub.c",
+  "line": 3039,
+  "manual": false,
+  "asm": [
+   "lqc2        vf4,0x0(%1)",
+   "lqc2        vf5,0x0(%2)",
+   "lqc2        vf7,0x0(%3)",
+   "vsub.xyz    vf5,vf5,vf4",
+   "vsub.xyz    vf4,vf7,vf4",
+   "vopmula.xyz ACC,vf5,vf4",
+   "vopmsub.xyz vf6,vf4,vf5",
+   "vsub.w      vf6,vf6,vf6",
+   "sqc2        vf6,0x0(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "v0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v1",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v2",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v3",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "reg0",
+    "con": "r",
+    "out": false,
+    "role": "unused"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 9,
+  "fast": {
+   "min_exp": -120,
+   "n_guard": 10,
+   "n_obs": 13,
+   "regs_written": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "effect_sub_1",
+  "file": "src/graphics/graph2d/effect_sub.c",
+  "line": 3054,
+  "manual": false,
+  "asm": [
+   "lqc2      vf4,0x0(%1)",
+   "vmul.xyz  vf5,vf4,vf4",
+   "vaddy.x   vf5,vf5,vf5",
+   "vaddz.x   vf5,vf5,vf5",
+   "vsqrt     Q,vf5x",
+   "vwaitq",
+   "vaddq.x   vf5x,vf0x,Q",
+   "vdiv      Q,vf0w,vf5x",
+   "vsub.xyzw vf7,vf0,vf0",
+   "vwaitq",
+   "vmulq.xyz vf7,vf4,Q",
+   "sqc2      vf7,0x0(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "v0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v1",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 12,
+  "fast": {
+   "min_exp": -84,
+   "n_guard": 3,
+   "n_obs": 9,
+   "regs_written": [
+    4,
+    5,
+    7
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "effect_sub_2",
+  "file": "src/graphics/graph2d/effect_sub.c",
+  "line": 3072,
+  "manual": false,
+  "asm": [
+   "lqc2         vf4,0x0(%1)",
+   "lqc2         vf5,0x10(%1)",
+   "lqc2         vf6,0x20(%1)",
+   "lqc2         vf7,0x30(%1)",
+   "lqc2         vf8,0x0(%2)",
+   "vmulax.xyzw  ACC,   vf4,vf8",
+   "vmadday.xyzw ACC,   vf5,vf8",
+   "vmaddaz.xyzw ACC,   vf6,vf8",
+   "vmaddw.xyzw  vf12,vf7,vf8",
+   "sqc2         vf12,0x0(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "v0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "m0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v1",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 10,
+  "fast": {
+   "min_exp": -72,
+   "n_guard": 20,
+   "n_obs": 8,
+   "regs_written": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    12
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "effect_sub_3",
+  "file": "src/graphics/graph2d/effect_sub.c",
+  "line": 3088,
+  "manual": false,
+  "asm": [
+   "lqc2      vf4,0x0(%1)",
+   "lqc2      vf8,0x0(%2)",
+   "vmul.xyzw vf12,vf4,vf8",
+   "sqc2      vf12,0x0(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "v0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v1",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v2",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 4,
+  "fast": {
+   "min_exp": -48,
+   "n_guard": 8,
+   "n_obs": 4,
+   "regs_written": [
+    4,
+    8,
+    12
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "effect_sub_4",
+  "file": "src/graphics/graph2d/effect_sub.c",
+  "line": 3098,
+  "manual": false,
+  "asm": [
+   "lqc2        vf4,0(%1)",
+   "vftoi0.xyzw vf6,vf4",
+   "sqc2        vf6,0(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "v0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v1",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 3,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [
+    4,
+    6
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "tim2_0",
+  "file": "src/graphics/graph2d/tim2.c",
+  "line": 1799,
+  "manual": false,
+  "asm": [
+   "lqc2        $vf12,     0(%0)",
+   "vftoi0.xyzw $vf12xyzw, $vf12xyzw",
+   "sqc2        $vf12,     0(%1)"
+  ],
+  "ops": [
+   {
+    "expr": "in",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "out",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 3,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [
+    12
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "tim2_1",
+  "file": "src/graphics/graph2d/tim2.c",
+  "line": 1808,
+  "manual": false,
+  "asm": [
+   "lqc2        $vf12,     0(%0)",
+   "vftoi4.xyzw $vf12xyzw, $vf12xyzw",
+   "sqc2        $vf12,     0(%1)"
+  ],
+  "ops": [
+   {
+    "expr": "in",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "out",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 3,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [
+    12
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "libsg_0",
+  "file": "src/graphics/graph3d/libsg.h",
+  "line": 11,
+  "manual": false,
+  "asm": [
+   "lqc2    $vf4, 0(%0)",
+   "lqc2    $vf5, 0x10(%0)",
+   "lqc2    $vf6, 0x20(%0)",
+   "lqc2    $vf7, 0x30(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "m0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 4,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "libsg_1",
+  "file": "src/graphics/graph3d/libsg.h",
+  "line": 22,
+  "manual": false,
+  "asm": [
+   "lqc2    $vf8,  0(%0)",
+   "lqc2    $vf9,  0x10(%0)",
+   "lqc2    $vf10, 0x20(%0)",
+   "lqc2    $vf11, 0x30(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "m0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 4,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [
+    8,
+    9,
+    10,
+    11
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "libsg_2",
+  "file": "src/graphics/graph3d/libsg.h",
+  "line": 33,
+  "manual": false,
+  "asm": [
+   "lq    $6, 0x0(%1)",
+   "lq    $7, 0x0(%2)",
+   "sq    $6, 0x0(%0)",
+   "sq    $7, 0x10(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "vb",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "s0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "s1",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [
+   6,
+   7
+  ],
+  "n_insn": 4,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "libsg_3",
+  "file": "src/graphics/graph3d/libsg.h",
+  "line": 46,
+  "manual": false,
+  "asm": [
+   "vrnext.x    $vf12, R",
+   "vsubw.x     $vf12, $vf12, $vf0w",
+   "qmfc2       %0,    $vf12"
+  ],
+  "ops": [
+   {
+    "expr": "r",
+    "con": "r",
+    "out": true,
+    "role": "out"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 3,
+  "fast": null,
+  "fast_reason": "instruction port_vu0_vrnext(8, 12);"
+ },
+ {
+  "id": "libsg_4",
+  "file": "src/graphics/graph3d/libsg.h",
+  "line": 59,
+  "manual": false,
+  "asm": [
+   "lqc2            $vf12, 0(%1)",
+   "vmulax.xyzw     ACC,   $vf4,    $vf12x",
+   "vmadday.xyzw    ACC,   $vf5,    $vf12y",
+   "vmaddaz.xyzw    ACC,   $vf6,    $vf12z",
+   "vmaddw.xyz      $vf13, $vf7,    $vf0w",
+   "vsubw.w         $vf14, $vf0,    $vf12",
+   "vmove.w         $vf13, $vf12",
+   "lqc2            $vf12, 0x10(%1)",
+   "vmulax.xyzw     ACC,   $vf8,    $vf12x",
+   "vmadday.xyzw    ACC,   $vf9,    $vf12y",
+   "vmaddaz.xyzw    ACC,   $vf10,   $vf12z",
+   "vmaddw.xyz      $vf14, $vf11,   $vf0w",
+   "vmulaw.xyz      ACC  , $vf13,   $vf13w",
+   "vmaddw.xyz      $vf15, $vf14,   $vf14w",
+   "vmove.w         $vf15, $vf0",
+   "lqc2            $vf12, 0(%2)",
+   "vmulax.xyz      ACC,   $vf4,    $vf12x",
+   "vmadday.xyz     ACC,   $vf5,    $vf12y",
+   "vmaddz.xyz      $vf13, $vf6,    $vf12z",
+   "vsubw.w         $vf14, $vf0,    $vf12",
+   "lqc2            $vf12, 0x10(%2)",
+   "vmulax.xyz      ACC,   $vf8,    $vf12x",
+   "vmadday.xyz     ACC,   $vf9,    $vf12y",
+   "vmaddz.xyz      $vf14, $vf10,   $vf12z",
+   "vmulaw.xyz      ACC,   $vf13,   $vf13w",
+   "vmaddw.xyz      $vf12, $vf14,   $vf14w",
+   "vmulw.xyz       $vf12, $vf12,   $vf7w",
+   "vmove.w         $vf12, $vf0",
+   "sqc2            $vf15, 0(%0)",
+   "sqc2            $vf12, 0x10(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "dp",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "m",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "n",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 30,
+  "fast": {
+   "min_exp": -120,
+   "n_guard": 45,
+   "n_obs": 17,
+   "regs_written": [
+    12,
+    13,
+    14,
+    15
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "libsg_5",
+  "file": "src/graphics/graph3d/libsg.h",
+  "line": 177,
+  "manual": false,
+  "asm": [
+   "lqc2          $vf12, 0(%1)",
+   "vmulax        ACC,   $vf4,    $vf12",
+   "vmadday       ACC,   $vf5,    $vf12",
+   "vmaddaz       ACC,   $vf6,    $vf12",
+   "vmaddw.xyz    $vf13, $vf7,    $vf0",
+   "lqc2          $vf14, 0x10(%1)",
+   "vmove.w       $vf15, $vf0",
+   "vsubw.w       $vf13, $vf0,    $vf12",
+   "vmulax        ACC,   $vf8,    $vf14",
+   "vmadday       ACC,   $vf9,    $vf14",
+   "vmaddaz       ACC,   $vf10,   $vf14",
+   "vmaddw.xyz    $vf14, $vf11,   $vf0",
+   "vmulaw.xyz    ACC,   $vf13,   $vf12",
+   "vmaddw.xyz    $vf15, $vf14,   $vf13",
+   "sqc2          $vf15, 0(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "dp",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 15,
+  "fast": {
+   "min_exp": -120,
+   "n_guard": 37,
+   "n_obs": 14,
+   "regs_written": [
+    12,
+    13,
+    14,
+    15
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "libsg_6",
+  "file": "src/graphics/graph3d/libsg.h",
+  "line": 272,
+  "manual": false,
+  "asm": [
+   "lqc2           $vf12, 0(%1)",
+   "vmulax.xyz     ACC,   $vf4,    $vf12",
+   "vmadday.xyz    ACC,   $vf5,    $vf12",
+   "vmaddz.xyz     $vf13, $vf6,    $vf12",
+   "vsubw.w        $vf13, $vf0,    $vf12",
+   "lqc2           $vf14, 0x10(%1)",
+   "vmove.w        $vf15, $vf0",
+   "vmulw.w        $vf12, $vf12,   $vf7",
+   "vmulw.w        $vf13, $vf13,   $vf7",
+   "vmulax.xyz     ACC,   $vf8,    $vf14",
+   "vmadday.xyz    ACC,   $vf9,    $vf14",
+   "vmaddz.xyz     $vf14, $vf10,   $vf14",
+   "vmulaw.xyz     ACC,   $vf13,   $vf12",
+   "vmaddw.xyz     $vf15, $vf14,   $vf13",
+   "sqc2           $vf15, 0(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "dp",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 15,
+  "fast": {
+   "min_exp": -120,
+   "n_guard": 26,
+   "n_obs": 14,
+   "regs_written": [
+    12,
+    13,
+    14,
+    15
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "libsg_7",
+  "file": "src/graphics/graph3d/libsg.h",
+  "line": 294,
+  "manual": false,
+  "asm": [
+   "lq    $6, 0x0(%1)",
+   "sq    $6, 0x0(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "v0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v1",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [
+   6
+  ],
+  "n_insn": 2,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "libsg_8",
+  "file": "src/graphics/graph3d/libsg.h",
+  "line": 304,
+  "manual": false,
+  "asm": [
+   "sqc2    vf0,0x0(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "v",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 1,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "libsg_9",
+  "file": "src/graphics/graph3d/libsg.h",
+  "line": 313,
+  "manual": false,
+  "asm": [
+   "lqc2         $vf12, 0(%1)",
+   "lqc2         $vf13, 0(%2)",
+   "vadd.xyzw    $vf14, $vf12, $vf13",
+   "sqc2         $vf14, 0(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "v",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v1",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 4,
+  "fast": {
+   "min_exp": -48,
+   "n_guard": 8,
+   "n_obs": 4,
+   "regs_written": [
+    12,
+    13,
+    14
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "libsg_10",
+  "file": "src/graphics/graph3d/libsg.h",
+  "line": 325,
+  "manual": false,
+  "asm": [
+   "lqc2         vf12, 0x0(%1)",
+   "lqc2         vf13, 0x0(%2)",
+   "vsub.xyzw    vf14, vf12,   vf13",
+   "sqc2         vf14, 0x0(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "v0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v1",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v2",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 4,
+  "fast": {
+   "min_exp": -48,
+   "n_guard": 8,
+   "n_obs": 4,
+   "regs_written": [
+    12,
+    13,
+    14
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "libsg_11",
+  "file": "src/graphics/graph3d/libsg.h",
+  "line": 337,
+  "manual": false,
+  "asm": [
+   "lqc2         $vf12, 0(%1)",
+   "lqc2         $vf13, 0(%2)",
+   "vmul.xyzw    $vf14, $vf12, $vf13",
+   "sqc2         $vf14, 0(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "v",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v1",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 4,
+  "fast": {
+   "min_exp": -48,
+   "n_guard": 8,
+   "n_obs": 4,
+   "regs_written": [
+    12,
+    13,
+    14
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "libsg_12",
+  "file": "src/graphics/graph3d/libsg.h",
+  "line": 349,
+  "manual": false,
+  "asm": [
+   "lqc2        $vf12, 0(%1)",
+   "lqc2        $vf13, 0(%2)",
+   "vmul.xyz    $vf14, $vf12, $vf13",
+   "sqc2        $vf14, 0(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "v",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v1",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 4,
+  "fast": {
+   "min_exp": -48,
+   "n_guard": 6,
+   "n_obs": 3,
+   "regs_written": [
+    12,
+    13,
+    14
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "libsg_13",
+  "file": "src/graphics/graph3d/libsg.h",
+  "line": 361,
+  "manual": false,
+  "asm": [
+   "lqc2    vf12, 0x00(%1)",
+   "lqc2    vf13, 0x10(%1)",
+   "lqc2    vf14, 0x20(%1)",
+   "lqc2    vf15, 0x30(%1)",
+   "sqc2    vf12, 0x00(%0)",
+   "sqc2    vf13, 0x10(%0)",
+   "sqc2    vf14, 0x20(%0)",
+   "sqc2    vf15, 0x30(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "&m0[0][0]",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "&m1[0][0]",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 8,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [
+    12,
+    13,
+    14,
+    15
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "libsg_14",
+  "file": "src/graphics/graph3d/libsg.h",
+  "line": 376,
+  "manual": false,
+  "asm": [
+   "lqc2    vf4, 0x00(%0)",
+   "lqc2    vf5, 0x10(%0)",
+   "lqc2    vf6, 0x20(%0)",
+   "lqc2    vf7, 0x30(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "m0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 4,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "libsg_15",
+  "file": "src/graphics/graph3d/libsg.h",
+  "line": 388,
+  "manual": false,
+  "asm": [
+   "lqc2            vf13, 0x0(%1)",
+   "vmulax.xyzw     ACC,  vf4,    vf13x",
+   "vmadday.xyzw    ACC,  vf5,    vf13y",
+   "vmaddaz.xyzw    ACC,  vf6,    vf13z",
+   "vmaddw.xyzw     vf12, vf7,    vf0w",
+   "sqc2            vf12, 0x0(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "v0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v1",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 6,
+  "fast": {
+   "min_exp": -72,
+   "n_guard": 19,
+   "n_obs": 8,
+   "regs_written": [
+    12,
+    13
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "libsg_16",
+  "file": "src/graphics/graph3d/libsg.h",
+  "line": 413,
+  "manual": false,
+  "asm": [
+   "lqc2        $vf12, 0(%1)",
+   "lqc2        $vf13, 0(%2)",
+   "vmul.xyz    $vf12, $vf12, $vf13",
+   "vaddy.x     $vf12, $vf12, $vf12y",
+   "vaddz.x     $vf12, $vf12, $vf12z",
+   "qmfc2       %0,    $vf12"
+  ],
+  "ops": [
+   {
+    "expr": "ret",
+    "con": "r",
+    "out": true,
+    "role": "out"
+   },
+   {
+    "expr": "v0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v1",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 6,
+  "fast": {
+   "min_exp": -72,
+   "n_guard": 6,
+   "n_obs": 3,
+   "regs_written": [
+    12,
+    13
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "libsg_17",
+  "file": "src/graphics/graph3d/libsg.h",
+  "line": 441,
+  "manual": false,
+  "asm": [
+   "qmtc2        %1,    $vf13",
+   "lqc2         $vf12, 0(%2)",
+   "vmulx.xyz    $vf12, $vf12,$vf13x",
+   "sqc2         $vf12, 0(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "v0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "sc",
+    "con": "r",
+    "out": false,
+    "role": "bits"
+   },
+   {
+    "expr": "v1",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 4,
+  "fast": {
+   "min_exp": -48,
+   "n_guard": 4,
+   "n_obs": 3,
+   "regs_written": [
+    12,
+    13
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "mirror_0",
+  "file": "src/graphics/graph3d/mirror.c",
+  "line": 52,
+  "manual": false,
+  "asm": [
+   "lqc2    $vf25, 0x00(%0)",
+   "lqc2    $vf26, 0x10(%0)",
+   "lqc2    $vf27, 0x20(%0)",
+   "lqc2    $vf28, 0x30(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "m0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 4,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [
+    25,
+    26,
+    27,
+    28
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "mirror_1",
+  "file": "src/graphics/graph3d/mirror.c",
+  "line": 72,
+  "manual": false,
+  "asm": [
+   "lqc2            $vf13, 0(%1)",
+   "vmulax.xyzw     ACC,   $vf25, $vf13x",
+   "vmadday.xyzw    ACC,   $vf26, $vf13y",
+   "vmaddaz.xyzw    ACC,   $vf27, $vf13z",
+   "vmaddw.xyzw     $vf12, $vf28, $vf0w",
+   "sqc2            $vf12, 0(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "v0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v1",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 6,
+  "fast": {
+   "min_exp": -72,
+   "n_guard": 19,
+   "n_obs": 8,
+   "regs_written": [
+    12,
+    13
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "mirror_2",
+  "file": "src/graphics/graph3d/mirror.c",
+  "line": 97,
+  "manual": false,
+  "asm": [
+   "lqc2            $vf13, 0(%1)",
+   "vmulax.xyzw     ACC,   $vf25, $vf13x",
+   "vmadday.xyzw    ACC,   $vf26, $vf13y",
+   "vmaddaz.xyzw    ACC,   $vf27, $vf13z",
+   "vmaddw.xyzw     $vf12, $vf28, $vf0w",
+   "sqc2            $vf13, 0x00(%0)",
+   "sqc2            $vf12, 0x10(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "nm",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "vp",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 7,
+  "fast": {
+   "min_exp": -72,
+   "n_guard": 19,
+   "n_obs": 8,
+   "regs_written": [
+    12,
+    13
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "mirror_3",
+  "file": "src/graphics/graph3d/mirror.c",
+  "line": 141,
+  "manual": false,
+  "asm": [
+   "lqc2          $vf13, 0(%1)",
+   "lqc2          $vf14, 0(%2)",
+   "vclipw.xyz    $vf13, $vf13w",
+   "vclipw.xyz    $vf14, $vf14w",
+   "vnop",
+   "vnop",
+   "vnop",
+   "vnop",
+   "vnop",
+   "cfc2          %0,    $vi18"
+  ],
+  "ops": [
+   {
+    "expr": "ret",
+    "con": "r",
+    "out": true,
+    "role": "out"
+   },
+   {
+    "expr": "v0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v1",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 10,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [
+    13,
+    14
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "mirror_4",
+  "file": "src/graphics/graph3d/mirror.c",
+  "line": 183,
+  "manual": false,
+  "asm": [
+   "lqc2          $vf13, 0(%0)",
+   "vclipw.xyz    $vf13, $vf13w"
+  ],
+  "ops": [
+   {
+    "expr": "v0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 2,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [
+    13
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "mirror_5",
+  "file": "src/graphics/graph3d/mirror.c",
+  "line": 204,
+  "manual": false,
+  "asm": [
+   "vnop",
+   "vnop",
+   "vnop",
+   "vnop",
+   "vnop",
+   "cfc2    %0, $vi18"
+  ],
+  "ops": [
+   {
+    "expr": "ret",
+    "con": "r",
+    "out": true,
+    "role": "out"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 6,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "mirror_6",
+  "file": "src/graphics/graph3d/mirror.c",
+  "line": 245,
+  "manual": false,
+  "asm": [
+   "lqc2            $vf12, 0(%1)",
+   "vmulax.xyzw     ACC,   $vf8,    $vf12x",
+   "vmadday.xyzw    ACC,   $vf9,    $vf12y",
+   "vmaddaz.xyzw    ACC,   $vf10,   $vf12z",
+   "vmaddw.xyzw     $vf14, $vf11,   $vf0w",
+   "vdiv            Q,     $vf0w,   $vf14w",
+   "vmulax.xyzw     ACC,   $vf4,    $vf12x",
+   "vmadday.xyzw    ACC,   $vf5,    $vf12y",
+   "vmaddaz.xyzw    ACC,   $vf6,    $vf12z",
+   "vmaddw.xyzw     $vf13, $vf7,    $vf12w",
+   "vwaitq",
+   "vmulq.xyz       $vf14, $vf14,   Q",
+   "vftoi4.xyz      $vf31, $vf14",
+   "sqc2            $vf13, 0x10(%0)",
+   "sqc2            $vf31, 0x00(%0)",
+   "sqc2            $vf14, 0x20(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "base",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "vp",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 16,
+  "fast": {
+   "min_exp": -120,
+   "n_guard": 36,
+   "n_obs": 13,
+   "regs_written": [
+    12,
+    13,
+    14,
+    31
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "mirror_7",
+  "file": "src/graphics/graph3d/mirror.c",
+  "line": 414,
+  "manual": false,
+  "asm": [
+   "lqc2           $vf12, 0x00(%1)",
+   "lqc2           $vf13, 0x30(%1)",
+   "lqc2           $vf14, 0x60(%1)",
+   "vitof4.xy      $vf12, $vf12",
+   "vmove.zw       $vf12, $vf0",
+   "vitof4.xy      $vf13, $vf13",
+   "vmove.zw       $vf13, $vf0",
+   "vitof4.xy      $vf14, $vf14",
+   "vmove.zw       $vf14, $vf0",
+   "vsub.xyzw      $vf12, $vf12,   $vf13",
+   "vsub.xyzw      $vf13, $vf13,   $vf14",
+   "vopmula.xyz    ACC,   $vf12,   $vf13",
+   "vopmsub.xyz    $vf12, $vf13,   $vf12",
+   "lqc2           $vf13, 0(%0)",
+   "vmulz.xyz      $vf12, $vf12,   $vf13z",
+   "sqc2           $vf12, 0(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "out",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "p0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 16,
+  "fast": {
+   "min_exp": -104,
+   "n_guard": 1,
+   "n_obs": 9,
+   "regs_written": [
+    12,
+    13,
+    14
+   ],
+   "max_A": 66
+  }
+ },
+ {
+  "id": "mirror_8",
+  "file": "src/graphics/graph3d/mirror.c",
+  "line": 872,
+  "manual": false,
+  "asm": [
+   "lqc2           $vf12, 0(%1)",
+   "lqc2           $vf13, 0(%2)",
+   "lqc2           $vf14, 0(%3)",
+   "vsub.xyz       $vf12, $vf13, $vf12",
+   "vsub.xyz       $vf13, $vf14, $vf13",
+   "vopmula.xyz    ACC,   $vf12, $vf13",
+   "vopmsub.xyz    $vf12, $vf13, $vf12",
+   "sqc2           $vf12, 0(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "v0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v1",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v2",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v3",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 8,
+  "fast": {
+   "min_exp": -120,
+   "n_guard": 9,
+   "n_obs": 9,
+   "regs_written": [
+    12,
+    13,
+    14
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "sgcam_0",
+  "file": "src/graphics/graph3d/sgcam.c",
+  "line": 270,
+  "manual": false,
+  "asm": [
+   "lqc2            $vf12, 0(%1)",
+   "vmulax.xyzw     ACC,   $vf4,  $vf12x",
+   "vmadday.xyzw    ACC,   $vf5,  $vf12y",
+   "vmaddaz.xyzw    ACC,   $vf6,  $vf12z",
+   "vmaddw.xyzw     $vf14, $vf7,  $vf0w",
+   "vmulax.xyzw     ACC,   $vf8,  $vf12x",
+   "vmadday.xyzw    ACC,   $vf9,  $vf12y",
+   "vmaddaz.xyzw    ACC,   $vf10, $vf12z",
+   "vmaddw.xyzw     $vf13, $vf11, $vf0w",
+   "vclipw.xyz      $vf14, $vf14w",
+   "vnop",
+   "vnop",
+   "vnop",
+   "vnop",
+   "vnop",
+   "sqc2            $vf13, 0(%2)",
+   "cfc2            %0,    $vi18"
+  ],
+  "ops": [
+   {
+    "expr": "ret",
+    "con": "r",
+    "out": true,
+    "role": "out"
+   },
+   {
+    "expr": "v",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "ed",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 17,
+  "fast": {
+   "min_exp": -72,
+   "n_guard": 35,
+   "n_obs": 12,
+   "regs_written": [
+    12,
+    13,
+    14
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "sgcam_1",
+  "file": "src/graphics/graph3d/sgcam.c",
+  "line": 331,
+  "manual": false,
+  "asm": [
+   "lqc2            $vf12, 0(%1)",
+   "vmulax.xyzw     ACC,   $vf4,  $vf12x",
+   "vmadday.xyzw    ACC,   $vf5,  $vf12y",
+   "vmaddaz.xyzw    ACC,   $vf6,  $vf12z",
+   "vmaddw.xyzw     $vf14, $vf7,  $vf0w",
+   "vmulax.xyzw     ACC,   $vf8,  $vf12x",
+   "vmadday.xyzw    ACC,   $vf9,  $vf12y",
+   "vmaddaz.xyzw    ACC,   $vf10, $vf12z",
+   "vdiv            Q,     $vf0w, $vf14w",
+   "vclipw.xyz      $vf14, $vf14w",
+   "vmaddw.xyzw     $vf13, $vf11, $vf0w",
+   "vwaitq",
+   "vmulq.xyz       $vf14, $vf14, Q",
+   "sqc2            $vf13, 0(%2)",
+   "sqc2            $vf14, 0(%3)",
+   "cfc2            %0,    $vi18"
+  ],
+  "ops": [
+   {
+    "expr": "ret",
+    "con": "r",
+    "out": true,
+    "role": "out"
+   },
+   {
+    "expr": "v1",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "ed",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 16,
+  "fast": {
+   "min_exp": -126,
+   "n_guard": 35,
+   "n_obs": 16,
+   "regs_written": [
+    12,
+    13,
+    14
+   ],
+   "A": 63,
+   "max_A": 63
+  }
+ },
+ {
+  "id": "sgcam_2",
+  "file": "src/graphics/graph3d/sgcam.c",
+  "line": 399,
+  "manual": false,
+  "asm": [
+   "lqc2          $vf12, 0x00(%1)",
+   "lqc2          $vf13, 0x10(%1)",
+   "lqc2          $vf14, 0x20(%1)",
+   "lqc2          $vf15, 0x30(%1)",
+   "vclipw.xyz    $vf12, $vf12w",
+   "vclipw.xyz    $vf13, $vf13w",
+   "vclipw.xyz    $vf14, $vf14w",
+   "vclipw.xyz    $vf15, $vf15w",
+   "vnop",
+   "vnop",
+   "vnop",
+   "vnop",
+   "vnop",
+   "cfc2          %0,    $vi18"
+  ],
+  "ops": [
+   {
+    "expr": "ret",
+    "con": "r",
+    "out": true,
+    "role": "out"
+   },
+   {
+    "expr": "*vec",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 14,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [
+    12,
+    13,
+    14,
+    15
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "sgcam_3",
+  "file": "src/graphics/graph3d/sgcam.c",
+  "line": 430,
+  "manual": false,
+  "asm": [
+   "lqc2            $vf12, 0x00(%0)",
+   "lqc2            $vf13, 0x10(%0)",
+   "lqc2            $vf14, 0x20(%0)",
+   "lqc2            $vf15, 0x30(%0)",
+   "lqc2            $vf16, 0x00(%1)",
+   "lqc2            $vf17, 0x10(%1)",
+   "lqc2            $vf18, 0x20(%1)",
+   "lqc2            $vf19, 0x30(%1)",
+   "vmulax.xyzw     ACC,   $vf12,   $vf16x",
+   "vmadday.xyzw    ACC,   $vf13,   $vf16y",
+   "vmaddaz.xyzw    ACC,   $vf14,   $vf16z",
+   "vmaddw.xyzw     $vf4,  $vf15,   $vf16w",
+   "vmulax.xyzw     ACC,   $vf12,   $vf17x",
+   "vmadday.xyzw    ACC,   $vf13,   $vf17y",
+   "vmaddaz.xyzw    ACC,   $vf14,   $vf17z",
+   "vmaddw.xyzw     $vf5,  $vf15,   $vf17w",
+   "vmulax.xyzw     ACC,   $vf12,   $vf18x",
+   "vmadday.xyzw    ACC,   $vf13,   $vf18y",
+   "vmaddaz.xyzw    ACC,   $vf14,   $vf18z",
+   "vmaddw.xyzw     $vf6,  $vf15,   $vf18w",
+   "vmulax.xyzw     ACC,   $vf12,   $vf19x",
+   "vmadday.xyzw    ACC,   $vf13,   $vf19y",
+   "vmaddaz.xyzw    ACC,   $vf14,   $vf19z",
+   "vmaddw.xyzw     $vf7,  $vf15,   $vf19w",
+   "lqc2            $vf12, 0x00(%2)",
+   "lqc2            $vf13, 0x10(%2)",
+   "lqc2            $vf14, 0x20(%2)",
+   "lqc2            $vf15, 0x30(%2)",
+   "vmulax.xyzw     ACC,   $vf12,   $vf16x",
+   "vmadday.xyzw    ACC,   $vf13,   $vf16y",
+   "vmaddaz.xyzw    ACC,   $vf14,   $vf16z",
+   "vmaddw.xyzw     $vf8,  $vf15,   $vf16w",
+   "vmulax.xyzw     ACC,   $vf12,   $vf17x",
+   "vmadday.xyzw    ACC,   $vf13,   $vf17y",
+   "vmaddaz.xyzw    ACC,   $vf14,   $vf17z",
+   "vmaddw.xyzw     $vf9,  $vf15,   $vf17w",
+   "vmulax.xyzw     ACC,   $vf12,   $vf18x",
+   "vmadday.xyzw    ACC,   $vf13,   $vf18y",
+   "vmaddaz.xyzw    ACC,   $vf14,   $vf18z",
+   "vmaddw.xyzw     $vf10, $vf15,   $vf18w",
+   "vmulax.xyzw     ACC,   $vf12,   $vf19x",
+   "vmadday.xyzw    ACC,   $vf13,   $vf19y",
+   "vmaddaz.xyzw    ACC,   $vf14,   $vf19z",
+   "vmaddw.xyzw     $vf11, $vf15,   $vf19w"
+  ],
+  "ops": [
+   {
+    "expr": "m0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "lw",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "m1",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 44,
+  "fast": {
+   "min_exp": -72,
+   "n_guard": 48,
+   "n_obs": 36,
+   "regs_written": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "sglib_0",
+  "file": "src/graphics/graph3d/sglib.c",
+  "line": 62,
+  "manual": false,
+  "asm": [
+   "lqc2        vf12, 0x0(%1)",
+   "lqc2        vf13, 0x0(%2)",
+   "vopmula.xyz ACC,  vf12,   vf13",
+   "vopmsub.xyz vf12, vf13,   vf12",
+   "sqc2        vf12, 0x0(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "norm",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "p0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "p1",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 5,
+  "fast": {
+   "min_exp": -72,
+   "n_guard": 6,
+   "n_obs": 6,
+   "regs_written": [
+    12,
+    13
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "sglib_1",
+  "file": "src/graphics/graph3d/sglib.c",
+  "line": 73,
+  "manual": false,
+  "asm": [
+   "WVU1:",
+   "bc2t WVU1",
+   "nop"
+  ],
+  "ops": [],
+  "gprs": [],
+  "n_insn": 1,
+  "fast": null,
+  "fast_reason": "no effect"
+ },
+ {
+  "id": "sglib_2",
+  "file": "src/graphics/graph3d/sglib.c",
+  "line": 104,
+  "manual": false,
+  "asm": [
+   "lqc2 $vf1, 0x00(%0)",
+   "lqc2 $vf2, 0x10(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "vf",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 2,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [
+    1,
+    2
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "sglib_3",
+  "file": "src/graphics/graph3d/sglib.c",
+  "line": 218,
+  "manual": false,
+  "asm": [
+   "lqc2    $vf12, 0(%0)",
+   "vdiv    Q,     $vf0w, $vf12w",
+   "vwaitq",
+   "vmulq.w $vf1w, $vf0w, Q"
+  ],
+  "ops": [
+   {
+    "expr": "tmp",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 4,
+  "fast": {
+   "min_exp": -60,
+   "n_guard": 1,
+   "n_obs": 2,
+   "regs_written": [
+    1,
+    12
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "sglib_4",
+  "file": "src/graphics/graph3d/sglib.c",
+  "line": 230,
+  "manual": false,
+  "asm": [
+   "sqc2 $vf1, 0x0(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "tmp",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 1,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "sglib_5",
+  "file": "src/graphics/graph3d/sglib.c",
+  "line": 307,
+  "manual": false,
+  "asm": [
+   "lqc2         $vf12,     0x00(%1)",
+   "lqc2         $vf13,     0x10(%1)",
+   "lqc2         $vf14,     0x20(%1)",
+   "lqc2         $vf15,     0x30(%1)",
+   "lqc2         $vf16,     0x00(%2)",
+   "lqc2         $vf17,     0x10(%2)",
+   "lqc2         $vf18,     0x20(%2)",
+   "lqc2         $vf19,     0x30(%2)",
+   "vmulax.xyzw  ACCxyzw,   $vf12xyzw, $vf16x",
+   "vmadday.xyzw ACCxyzw,   $vf13xyzw, $vf16y",
+   "vmaddaz.xyzw ACCxyzw,   $vf14xyzw, $vf16z",
+   "vmaddw.xyzw  $vf16xyzw, $vf15xyzw, $vf16w",
+   "vmulax.xyzw  ACCxyzw,   $vf12xyzw, $vf17x",
+   "vmadday.xyzw ACCxyzw,   $vf13xyzw, $vf17y",
+   "vmaddaz.xyzw ACCxyzw,   $vf14xyzw, $vf17z",
+   "vmaddw.xyzw  $vf17xyzw, $vf15xyzw, $vf17w",
+   "vmulax.xyzw  ACCxyzw,   $vf12xyzw, $vf18x",
+   "vmadday.xyzw ACCxyzw,   $vf13xyzw, $vf18y",
+   "vmaddaz.xyzw ACCxyzw,   $vf14xyzw, $vf18z",
+   "vmaddw.xyzw  $vf18xyzw, $vf15xyzw, $vf18w",
+   "vmulax.xyzw  ACCxyzw,   $vf12xyzw, $vf19x",
+   "vmadday.xyzw ACCxyzw,   $vf13xyzw, $vf19y",
+   "vmaddaz.xyzw ACCxyzw,   $vf14xyzw, $vf19z",
+   "vmaddw.xyzw  $vf19xyzw, $vf15xyzw, $vf19w",
+   "sqc2         $vf16,     0x00(%0)",
+   "sqc2         $vf17,     0x10(%0)",
+   "sqc2         $vf18,     0x20(%0)",
+   "sqc2         $vf19,     0x30(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "quat",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "rmat",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "lmat",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 28,
+  "fast": {
+   "min_exp": -72,
+   "n_guard": 32,
+   "n_obs": 20,
+   "regs_written": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "sglib_6",
+  "file": "src/graphics/graph3d/sglib.c",
+  "line": 368,
+  "manual": false,
+  "asm": [
+   "lqc2     $vf12,  0(%0)",
+   "qmtc2    %1,     $vf13"
+  ],
+  "ops": [
+   {
+    "expr": "trad",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "rad",
+    "con": "r",
+    "out": false,
+    "role": "bits"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 2,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [
+    12,
+    13
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "sglib_7",
+  "file": "src/graphics/graph3d/sglib.c",
+  "line": 373,
+  "manual": false,
+  "asm": [
+   "vmulx.y  $vf13y, $vf12y,$vf13x",
+   "vftoi0.y $vf13y, $vf13y",
+   "vitof0.y $vf13y, $vf13y",
+   "vmulz.y  $vf13y, $vf13y,$vf12z",
+   "vaddy.x  $vf13x, $vf13x,$vf13y"
+  ],
+  "ops": [],
+  "gprs": [],
+  "n_insn": 5,
+  "fast": {
+   "min_exp": -48,
+   "n_guard": 3,
+   "n_obs": 3,
+   "regs_written": [
+    13
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "sglib_8",
+  "file": "src/graphics/graph3d/sglib.c",
+  "line": 381,
+  "manual": false,
+  "asm": [
+   "qmfc2    %0,     $vf13"
+  ],
+  "ops": [
+   {
+    "expr": "ret",
+    "con": "r",
+    "out": true,
+    "role": "out"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 1,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "sglib_9",
+  "file": "src/graphics/graph3d/sglib.c",
+  "line": 407,
+  "manual": false,
+  "asm": [
+   "qmtc2     %1,     $vf14",
+   "lqc2      $vf12,  0(%0)",
+   "lqc2      $vf13,  0x10(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "tgsinf",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "rad",
+    "con": "r",
+    "out": false,
+    "role": "bits"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 3,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [
+    12,
+    13,
+    14
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "sglib_10",
+  "file": "src/graphics/graph3d/sglib.c",
+  "line": 413,
+  "manual": false,
+  "asm": [
+   "vmove.x   $vf12x, $vf14x",
+   "vmulx.x   $vf14x, $vf12x, $vf12x",
+   "vmulaw.x  ACCx,   $vf12x, $vf0w",
+   "vsubw.z   $vf14z, $vf0z,  $vf0w",
+   "vmulx.x   $vf15x, $vf14x, $vf12x",
+   "vmadday.x ACCx,   $vf15x, $vf12y",
+   "vmulx.x   $vf15x, $vf15x, $vf14x",
+   "vmaddaz.x ACCx,   $vf15x, $vf12z",
+   "vmulx.x   $vf15x, $vf15x, $vf14x",
+   "vmaddax.x ACCx,   $vf15x, $vf13x",
+   "vmulx.x   $vf15x, $vf15x, $vf14x",
+   "vmaddy.x  $vf12x, $vf15x, $vf13y",
+   "vminiw.x  $vf12x, $vf12x, $vf0w",
+   "vmaxz.x   $vf12x, $vf12x, $vf14z"
+  ],
+  "ops": [],
+  "gprs": [],
+  "n_insn": 14,
+  "fast": {
+   "min_exp": -120,
+   "n_guard": 5,
+   "n_obs": 7,
+   "regs_written": [
+    12,
+    14,
+    15
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "sglib_11",
+  "file": "src/graphics/graph3d/sglib.c",
+  "line": 430,
+  "manual": false,
+  "asm": [
+   "qmfc2     %0,     $vf12"
+  ],
+  "ops": [
+   {
+    "expr": "ret",
+    "con": "r",
+    "out": true,
+    "role": "out"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 1,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "sglib_12",
+  "file": "src/graphics/graph3d/sglib.c",
+  "line": 454,
+  "manual": false,
+  "asm": [
+   "lqc2     $vf12,  0(%0)",
+   "qmtc2    %1,     $vf13"
+  ],
+  "ops": [
+   {
+    "expr": "trad",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "degree",
+    "con": "r",
+    "out": false,
+    "role": "bits"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 2,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [
+    12,
+    13
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "sglib_13",
+  "file": "src/graphics/graph3d/sglib.c",
+  "line": 459,
+  "manual": false,
+  "asm": [
+   "vmulw.x  $vf13x, $vf13x, $vf12w",
+   "vmulx.y  $vf13y, $vf12y, $vf13x",
+   "vftoi0.y $vf13y, $vf13y",
+   "vitof0.y $vf13y, $vf13y",
+   "vmulz.y  $vf13y, $vf13y, $vf12z",
+   "vaddy.x  $vf13x, $vf13x, $vf13y"
+  ],
+  "ops": [],
+  "gprs": [],
+  "n_insn": 6,
+  "fast": {
+   "min_exp": -72,
+   "n_guard": 4,
+   "n_obs": 3,
+   "regs_written": [
+    13
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "sglib_14",
+  "file": "src/graphics/graph3d/sglib.c",
+  "line": 468,
+  "manual": false,
+  "asm": [
+   "qmfc2    %0,     $vf13"
+  ],
+  "ops": [
+   {
+    "expr": "ret",
+    "con": "r",
+    "out": true,
+    "role": "out"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 1,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "sglib_15",
+  "file": "src/graphics/graph3d/sglib.c",
+  "line": 543,
+  "manual": false,
+  "asm": [
+   "lqc2      $vf12,    0x00(%0)",
+   "lqc2      $vf13,    0x10(%0)",
+   "lqc2      $vf16,    0x20(%0)",
+   "vaddw.x   $vf15x,   $vf12x,  $vf0w",
+   "vsubw.x   $vf14x,   $vf12x,  $vf0w",
+   "vdiv      Q,        $vf14x,  $vf15x",
+   "vwaitq",
+   "vaddq.x   $vf12x,   $vf0x,   Q",
+   "vmulx.x   $vf14x,   $vf12x,  $vf12x",
+   "vmulay.x  ACCx,     $vf12x,  $vf12y",
+   "vmulx.x   $vf15x,   $vf14x,  $vf12x",
+   "vmaddaz.x ACCx,     $vf15x,  $vf12z",
+   "vmulx.x   $vf15x,   $vf15x,  $vf14x",
+   "vmaddaw.x ACCx,     $vf15x,  $vf12w",
+   "vmulx.x   $vf15x,   $vf15x,  $vf14x",
+   "vmaddax.x ACCx,     $vf15x,  $vf13x",
+   "vmulx.x   $vf15x,   $vf15x,  $vf14x",
+   "vmadday.x ACCx,     $vf15x,  $vf13y",
+   "vmulx.x   $vf15x,   $vf15x,  $vf14x",
+   "vmaddaz.x ACCx,     $vf15x,  $vf13z",
+   "vmulx.x   $vf15x,   $vf15x,  $vf14x",
+   "vmaddaw.x ACCx,     $vf15x,  $vf13w",
+   "vmulx.x   $vf15x,   $vf15x,  $vf14x",
+   "vmaddx.x  $vf12x,   $vf15x,  $vf16x",
+   "vaddy.x   $vf12x,   $vf12x,  $vf16y",
+   "sqc2      $vf12,    0x00(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "tmpv",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 26,
+  "fast": {
+   "min_exp": -120,
+   "n_guard": 10,
+   "n_obs": 5,
+   "regs_written": [
+    12,
+    13,
+    14,
+    15,
+    16
+   ],
+   "max_A": 66
+  }
+ },
+ {
+  "id": "sglib_16",
+  "file": "src/graphics/graph3d/sglib.c",
+  "line": 660,
+  "manual": false,
+  "asm": [
+   "qmtc2   %0,    $vf12"
+  ],
+  "ops": [
+   {
+    "expr": "len",
+    "con": "r",
+    "out": false,
+    "role": "bits"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 1,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [
+    12
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "sglib_17",
+  "file": "src/graphics/graph3d/sglib.c",
+  "line": 664,
+  "manual": false,
+  "asm": [
+   "vsqrt   Q,      $vf12x",
+   "vwaitq",
+   "vaddq.x $vf12x, $vf0x, Q"
+  ],
+  "ops": [],
+  "gprs": [],
+  "n_insn": 3,
+  "fast": {
+   "min_exp": -12,
+   "n_guard": 1,
+   "n_obs": 2,
+   "regs_written": [
+    12
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "sglib_18",
+  "file": "src/graphics/graph3d/sglib.c",
+  "line": 670,
+  "manual": false,
+  "asm": [
+   "qmfc2   %0,     $vf12"
+  ],
+  "ops": [
+   {
+    "expr": "ret",
+    "con": "r",
+    "out": true,
+    "role": "out"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 1,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "sglib_19",
+  "file": "src/graphics/graph3d/sglib.c",
+  "line": 681,
+  "manual": false,
+  "asm": [
+   "qmtc2   %0,     $vf12"
+  ],
+  "ops": [
+   {
+    "expr": "len",
+    "con": "r",
+    "out": false,
+    "role": "bits"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 1,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [
+    12
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "sglib_20",
+  "file": "src/graphics/graph3d/sglib.c",
+  "line": 685,
+  "manual": false,
+  "asm": [
+   "vrsqrt  Q,      $vf0w, $vf12x",
+   "vwaitq",
+   "vaddq.x $vf12x, $vf0x, Q"
+  ],
+  "ops": [],
+  "gprs": [],
+  "n_insn": 3,
+  "fast": {
+   "min_exp": -60,
+   "n_guard": 1,
+   "n_obs": 2,
+   "regs_written": [
+    12
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "sglib_21",
+  "file": "src/graphics/graph3d/sglib.c",
+  "line": 691,
+  "manual": false,
+  "asm": [
+   "qmfc2   %0,     $vf12"
+  ],
+  "ops": [
+   {
+    "expr": "ret",
+    "con": "r",
+    "out": true,
+    "role": "out"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 1,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "sglib_22",
+  "file": "src/graphics/graph3d/sglib.c",
+  "line": 700,
+  "manual": false,
+  "asm": [
+   "lqc2     $vf12,    0(%0)",
+   "vmul.xyz $vf12xyz, $vf12xyz, $vf12xyz",
+   "vaddy.x  $vf12x,   $vf12x,   $vf12y",
+   "vaddz.x  $vf12x,   $vf12x,   $vf12z",
+   "vsqrt    Q,        $vf12x",
+   "vwaitq",
+   "vaddq.x  $vf12x,   $vf0x,    Q",
+   "sqc2     $vf12,    0(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "tmpv",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 8,
+  "fast": {
+   "min_exp": -72,
+   "n_guard": 3,
+   "n_obs": 4,
+   "regs_written": [
+    12
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "sglib_23",
+  "file": "src/graphics/graph3d/sglib.c",
+  "line": 730,
+  "manual": false,
+  "asm": [
+   "lqc2     $vf12,    0(%0)",
+   "lqc2     $vf13,    0(%1)",
+   "vsub.xyz $vf14xyz, $vf12xyz, $vf13xyz",
+   "vmul.xyz $vf14xyz, $vf14xyz, $vf14xyz",
+   "vaddy.x  $vf14x,   $vf14x,   $vf14y",
+   "vaddz.x  $vf14x,   $vf14x,   $vf14z",
+   "vsqrt    Q,        $vf14x",
+   "vwaitq",
+   "vaddq.x  $vf14x,   $vf0x,    Q",
+   "sqc2     $vf14,    0(%2)"
+  ],
+  "ops": [
+   {
+    "expr": "v0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v1",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "tmpv",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 10,
+  "fast": {
+   "min_exp": -120,
+   "n_guard": 6,
+   "n_obs": 4,
+   "regs_written": [
+    12,
+    13,
+    14
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "sglib_24",
+  "file": "src/graphics/graph3d/sglib.c",
+  "line": 749,
+  "manual": false,
+  "asm": [
+   "lqc2        $vf12,    0x00(%0)",
+   "lqc2        $vf13,    0x10(%0)",
+   "lqc2        $vf14,    0x20(%0)",
+   "lqc2        $vf15,    0x00(%1)",
+   "lqc2        $vf16,    0x10(%1)",
+   "lqc2        $vf17,    0x20(%1)",
+   "vmulax.xyz  ACCxyz,   $vf12xyz, $vf15x",
+   "vmadday.xyz ACCxyz,   $vf13xyz, $vf15y",
+   "vmaddz.xyz  $vf15xyz, $vf14xyz, $vf15z",
+   "vmulax.xyz  ACCxyz,   $vf12xyz, $vf16x",
+   "vmadday.xyz ACCxyz,   $vf13xyz, $vf16y",
+   "vmaddz.xyz  $vf16xyz, $vf14xyz, $vf16z",
+   "vmulax.xyz  ACCxyz,   $vf12xyz, $vf17x",
+   "vmadday.xyz ACCxyz,   $vf13xyz, $vf17y",
+   "vmaddz.xyz  $vf17xyz, $vf14xyz, $vf17z",
+   "sqc2        $vf15,    0x00(%2)",
+   "sqc2        $vf16,    0x10(%2)",
+   "sqc2        $vf17,    0x20(%2)"
+  ],
+  "ops": [
+   {
+    "expr": "m0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "m1",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "ans",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 18,
+  "fast": {
+   "min_exp": -72,
+   "n_guard": 18,
+   "n_obs": 12,
+   "regs_written": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "sglib_25",
+  "file": "src/graphics/graph3d/sglib.c",
+  "line": 773,
+  "manual": false,
+  "asm": [
+   "lqc2         $vf12,     0x00(%0)",
+   "lqc2         $vf13,     0x10(%0)",
+   "lqc2         $vf14,     0x20(%0)",
+   "lqc2         $vf15,     0x30(%0)",
+   "lqc2         $vf16,     0x00(%1)",
+   "lqc2         $vf17,     0x10(%1)",
+   "lqc2         $vf18,     0x20(%1)",
+   "lqc2         $vf19,     0x30(%1)",
+   "vmulax.xyzw  ACCxyzw,   $vf12xyzw, $vf16x",
+   "vmadday.xyzw ACCxyzw,   $vf13xyzw, $vf16y",
+   "vmaddaz.xyzw ACCxyzw,   $vf14xyzw, $vf16z",
+   "vmaddw.xyzw  $vf16xyzw, $vf15xyzw, $vf16w",
+   "vmulax.xyzw  ACCxyzw,   $vf12xyzw, $vf17x",
+   "vmadday.xyzw ACCxyzw,   $vf13xyzw, $vf17y",
+   "vmaddaz.xyzw ACCxyzw,   $vf14xyzw, $vf17z",
+   "vmaddw.xyzw  $vf17xyzw, $vf15xyzw, $vf17w",
+   "vmulax.xyzw  ACCxyzw,   $vf12xyzw, $vf18x",
+   "vmadday.xyzw ACCxyzw,   $vf13xyzw, $vf18y",
+   "vmaddaz.xyzw ACCxyzw,   $vf14xyzw, $vf18z",
+   "vmaddw.xyzw  $vf18xyzw, $vf15xyzw, $vf18w",
+   "vmulax.xyzw  ACCxyzw,   $vf12xyzw, $vf19x",
+   "vmadday.xyzw ACCxyzw,   $vf13xyzw, $vf19y",
+   "vmaddaz.xyzw ACCxyzw,   $vf14xyzw, $vf19z",
+   "vmaddw.xyzw  $vf19xyzw, $vf15xyzw, $vf19w",
+   "sqc2         $vf16,     0x00(%2)",
+   "sqc2         $vf17,     0x10(%2)",
+   "sqc2         $vf18,     0x20(%2)",
+   "sqc2         $vf19,     0x30(%2)"
+  ],
+  "ops": [
+   {
+    "expr": "m0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "m1",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "ans",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 28,
+  "fast": {
+   "min_exp": -72,
+   "n_guard": 32,
+   "n_obs": 20,
+   "regs_written": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "sglib_26",
+  "file": "src/graphics/graph3d/sglib.c",
+  "line": 807,
+  "manual": false,
+  "asm": [
+   "lqc2         $vf12,    0x00(%0)",
+   "lqc2         $vf13,    0x10(%0)",
+   "lqc2         $vf14,    0x20(%0)",
+   "lqc2         $vf15,    0x30(%0)",
+   "lqc2         $vf16,    0x00(%1)",
+   "lqc2         $vf17,    0x10(%1)",
+   "lqc2         $vf18,    0x20(%1)",
+   "lqc2         $vf19,    0x30(%1)",
+   "vmulax.xyzw  ACCxyzw,  $vf12xyzw, $vf16x",
+   "vmadday.xyzw ACCxyzw,  $vf13xyzw, $vf16y",
+   "vmaddaz.xyzw ACCxyzw,  $vf14xyzw, $vf16z",
+   "vmaddw.xyzw  $vf4xyzw, $vf15xyzw, $vf16w",
+   "vmulax.xyzw  ACCxyzw,  $vf12xyzw, $vf17x",
+   "vmadday.xyzw ACCxyzw,  $vf13xyzw, $vf17y",
+   "vmaddaz.xyzw ACCxyzw,  $vf14xyzw, $vf17z",
+   "vmaddw.xyzw  $vf5xyzw, $vf15xyzw, $vf17w",
+   "vmulax.xyzw  ACCxyzw,  $vf12xyzw, $vf18x",
+   "vmadday.xyzw ACCxyzw,  $vf13xyzw, $vf18y",
+   "vmaddaz.xyzw ACCxyzw,  $vf14xyzw, $vf18z",
+   "vmaddw.xyzw  $vf6xyzw, $vf15xyzw, $vf18w",
+   "vmulax.xyzw  ACCxyzw,  $vf12xyzw, $vf19x",
+   "vmadday.xyzw ACCxyzw,  $vf13xyzw, $vf19y",
+   "vmaddaz.xyzw ACCxyzw,  $vf14xyzw, $vf19z",
+   "vmaddw.xyzw  $vf7xyzw, $vf15xyzw, $vf19w"
+  ],
+  "ops": [
+   {
+    "expr": "m0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "m1",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 24,
+  "fast": {
+   "min_exp": -72,
+   "n_guard": 32,
+   "n_obs": 20,
+   "regs_written": [
+    4,
+    5,
+    6,
+    7,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "sglib_27",
+  "file": "src/graphics/graph3d/sglib.c",
+  "line": 837,
+  "manual": false,
+  "asm": [
+   "lqc2     $vf12,    0(%0)",
+   "lqc2     $vf13,    0(%1)",
+   "vsub.xyz $vf14xyz, $vf12xyz, $vf13xyz",
+   "vmul.xyz $vf14xyz, $vf14xyz, $vf14xyz",
+   "vaddy.x  $vf14x,   $vf14x,   $vf14y",
+   "vaddz.x  $vf14x,   $vf14x,   $vf14z",
+   "vsqrt    Q,        $vf14x",
+   "vwaitq",
+   "vaddq.x  $vf14x,   $vf0x,    Q",
+   "sqc2     $vf14,    0(%2)"
+  ],
+  "ops": [
+   {
+    "expr": "v0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v1",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "out",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 10,
+  "fast": {
+   "min_exp": -120,
+   "n_guard": 6,
+   "n_obs": 4,
+   "regs_written": [
+    12,
+    13,
+    14
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "sglib_28",
+  "file": "src/graphics/graph3d/sglib.c",
+  "line": 853,
+  "manual": false,
+  "asm": [
+   "lqc2      $vf12,    0(%0)",
+   "vmul.xyz  $vf13xyz, $vf12xyz, $vf12xyz",
+   "vaddy.x   $vf13x,   $vf13x,   $vf13y",
+   "vaddz.x   $vf13x,   $vf13x,   $vf13z",
+   "vrsqrt    Q,$vf0w,  $vf13x",
+   "vmul.w    $vf13w,   $vf12w,   $vf0w",
+   "vwaitq",
+   "vmulq.xyz $vf13xyz, $vf12xyz, Q",
+   "sqc2      $vf13,    0(%1)"
+  ],
+  "ops": [
+   {
+    "expr": "v0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 9,
+  "fast": {
+   "min_exp": -84,
+   "n_guard": 4,
+   "n_obs": 5,
+   "regs_written": [
+    12,
+    13
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "sglib_29",
+  "file": "src/graphics/graph3d/sglib.c",
+  "line": 868,
+  "manual": false,
+  "asm": [
+   "lqc2      $vf12,    0(%0)",
+   "vmul.xyz  $vf13xyz, $vf12xyz, $vf12xyz",
+   "vaddy.x   $vf13x,   $vf13x,   $vf13y",
+   "vaddz.x   $vf13x,   $vf13x,   $vf13z",
+   "vrsqrt    Q,        $vf0w,    $vf13x",
+   "vwaitq",
+   "vmulq.xyz $vf13xyz, $vf12xyz, Q",
+   "vmulq.w   $vf13w,   $vf0w,    Q",
+   "sqc2      $vf13,    0(%1)"
+  ],
+  "ops": [
+   {
+    "expr": "v0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 9,
+  "fast": {
+   "min_exp": -84,
+   "n_guard": 3,
+   "n_obs": 5,
+   "regs_written": [
+    12,
+    13
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "sglib_30",
+  "file": "src/graphics/graph3d/sglib.c",
+  "line": 883,
+  "manual": false,
+  "asm": [
+   "lqc2         $vf13,     0(%0)",
+   "vmulax.xyzw  ACCxyzw,   $vf4xyzw, $vf13x",
+   "vmadday.xyzw ACCxyzw,   $vf5xyzw, $vf13y",
+   "vmaddz.xyzw  $vf12xyzw, $vf6xyzw, $vf13z",
+   "sqc2         $vf12,     0(%1)"
+  ],
+  "ops": [
+   {
+    "expr": "v1",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 5,
+  "fast": {
+   "min_exp": -72,
+   "n_guard": 15,
+   "n_obs": 8,
+   "regs_written": [
+    12,
+    13
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "sglib_31",
+  "file": "src/graphics/graph3d/sglib.c",
+  "line": 897,
+  "manual": false,
+  "asm": [
+   "lqc2        $vf12,    0x00(%0)",
+   "lqc2        $vf13,    0x00(%1)",
+   "lqc2        $vf14,    0x10(%1)",
+   "lqc2        $vf15,    0x20(%1)",
+   "vmulax.xyz  ACCxyz,   $vf13xyz, $vf12x",
+   "vmadday.xyz ACCxyz,   $vf14xyz, $vf12y",
+   "vmaddz.xyz  $vf16xyz, $vf15xyz, $vf12z",
+   "sqc2        $vf16,    0x00(%2)"
+  ],
+  "ops": [
+   {
+    "expr": "v1",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "m",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 8,
+  "fast": {
+   "min_exp": -72,
+   "n_guard": 12,
+   "n_obs": 6,
+   "regs_written": [
+    12,
+    13,
+    14,
+    15,
+    16
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "sglight_0",
+  "file": "src/graphics/graph3d/sglight.c",
+  "line": 129,
+  "manual": false,
+  "asm": [
+   "lqc2      $vf16,     0x00(%3)",
+   "lqc2      $vf12,     0x00(%2)",
+   "vmul.xyz  $vf19xyz,  $vf16xyz, $vf12xyz",
+   "vmulw.xyz $vf19xyz,  $vf19xyz, $vf12w",
+   "lqc2      $vf16,     0x30(%3)",
+   "lqc2      $vf12,     0x00(%0)",
+   "vmulw.xyz $vf16xyz,  $vf16xyz, $vf12w",
+   "vadd.xyz  $vf19xyz,  $vf19xyz, $vf16xyz",
+   "lqc2      $vf16,     0x10(%3)",
+   "vmove.w   $vf19w,    $vf12w",
+   "lqc2      $vf12,     0x00(%0)",
+   "lqc2      $vf13,     0x10(%0)",
+   "lqc2      $vf14,     0x20(%0)",
+   "vmul.xyz  $vf26xyz,  $vf12xyz, $vf16xyz",
+   "vmul.xyz  $vf27xyz,  $vf13xyz, $vf16xyz",
+   "vmul.xyz  $vf28xyz,  $vf14xyz, $vf16xyz",
+   "vmulw.xyz $vf26xyz,  $vf26xyz, $vf12w",
+   "vmulw.xyz $vf27xyz,  $vf27xyz, $vf12w",
+   "vmulw.xyz $vf28xyz,  $vf28xyz, $vf12w",
+   "vmove.w   $vf27w,    $vf16w",
+   "lqc2      $vf16,     0x20(%3)",
+   "lqc2      $vf12,     0x00(%1)",
+   "lqc2      $vf13,     0x10(%1)",
+   "lqc2      $vf14,     0x20(%1)",
+   "vmul.xyz  $vf12xyz,  $vf12xyz, $vf16xyz",
+   "vmul.xyz  $vf13xyz,  $vf13xyz, $vf16xyz",
+   "vmul.xyz  $vf14xyz,  $vf14xyz, $vf16xyz",
+   "vmulw.xyz $vf12xyz,  $vf12xyz, $vf13w",
+   "vmulw.xyz $vf13xyz,  $vf13xyz, $vf13w",
+   "vmulw.xyz $vf14xyz,  $vf14xyz, $vf13w",
+   "vmove.w   $vf12w,    $vf16w",
+   "vmove.w   $vf13w,    $vf27w",
+   "vmove.w   $vf19w,    $vf14w",
+   "viaddi    $vi2,      $vi0,0xf",
+   "viaddi    $vi2,      $vi2,0xb",
+   "vsqi.xyzw $vf26xyzw, ($vi2++)",
+   "vsqi.xyzw $vf27xyzw, ($vi2++)",
+   "vsqi.xyzw $vf28xyzw, ($vi2++)",
+   "vsqi.xyzw $vf12xyzw, ($vi2++)",
+   "vsqi.xyzw $vf13xyzw, ($vi2++)",
+   "vsqi.xyzw $vf14xyzw, ($vi2++)",
+   "vsqi.xyzw $vf19xyzw, ($vi2++)"
+  ],
+  "ops": [
+   {
+    "expr": "dc",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "sc",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "am",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 42,
+  "fast": null,
+  "fast_reason": "instruction port_vu0_viaddi(2, 0, 15);"
+ },
+ {
+  "id": "sglight_1",
+  "file": "src/graphics/graph3d/sglight.c",
+  "line": 177,
+  "manual": false,
+  "asm": [
+   "sqc2    $vf20, 0x00(%0)",
+   "sqc2    $vf21, 0x10(%0)",
+   "sqc2    $vf22, 0x20(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "tmp",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 3,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "sglight_2",
+  "file": "src/graphics/graph3d/sglight.c",
+  "line": 186,
+  "manual": false,
+  "asm": [
+   "sqc2    $vf23, 0x00(%0)",
+   "sqc2    $vf24, 0x10(%0)",
+   "sqc2    $vf25, 0x20(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "tmp",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 3,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "sglight_3",
+  "file": "src/graphics/graph3d/sglight.c",
+  "line": 195,
+  "manual": false,
+  "asm": [
+   "sqc2    $vf26, 0(%0)",
+   "sqc2    $vf27, 0x10(%0)",
+   "sqc2    $vf28, 0x20(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "tmp",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 3,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "sglight_4",
+  "file": "src/graphics/graph3d/sglight.c",
+  "line": 402,
+  "manual": false,
+  "asm": [
+   "cfc2    %0, $vi13"
+  ],
+  "ops": [
+   {
+    "expr": "tmp",
+    "con": "r",
+    "out": false,
+    "role": "out"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 1,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "sglight_5",
+  "file": "src/graphics/graph3d/sglight.c",
+  "line": 411,
+  "manual": false,
+  "asm": [
+   "ctc2    %0, $vi13"
+  ],
+  "ops": [
+   {
+    "expr": "decay",
+    "con": "r",
+    "out": false,
+    "role": "bits"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 1,
+  "fast": null,
+  "fast_reason": "instruction port_vu0_ctc2(13, PORT_BITS32(_a0));"
+ },
+ {
+  "id": "sglight_6",
+  "file": "src/graphics/graph3d/sglight.c",
+  "line": 714,
+  "manual": false,
+  "asm": [
+   "lqc2    $vf19, 0(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "amb",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 1,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [
+    19
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "sglight_7",
+  "file": "src/graphics/graph3d/sglight.c",
+  "line": 721,
+  "manual": false,
+  "asm": [
+   "lqc2    $vf4,  0(%0)",
+   "lqc2    $vf5,  0x10(%0)",
+   "lqc2    $vf6,  0x20(%0)",
+   "lqc2    $vf7,  0(%1)",
+   "lqc2    $vf8,  0x10(%1)",
+   "lqc2    $vf9,  0x20(%1)",
+   "lqc2    $vf10, 0x30(%1)"
+  ],
+  "ops": [
+   {
+    "expr": "&SCRATCHPAD[0x110]",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "&SCRATCHPAD[0x150]",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 7,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "sglight_8",
+  "file": "src/graphics/graph3d/sglight.c",
+  "line": 842,
+  "manual": false,
+  "asm": [
+   "lqc2         $vf20, 0x00(%0)",
+   "lqc2         $vf21, 0x10(%0)",
+   "lqc2         $vf22, 0x20(%0)",
+   "viaddi       $vi2,  $vi0,     0xf",
+   "viaddi       $vi2,  $vi2,     0x5",
+   "vsqi.xyzw    $vf20, ($vi2++)",
+   "vsqi.xyzw    $vf21, ($vi2++)",
+   "vsqi.xyzw    $vf22, ($vi2++)"
+  ],
+  "ops": [
+   {
+    "expr": "m0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 8,
+  "fast": null,
+  "fast_reason": "instruction port_vu0_viaddi(2, 0, 15);"
+ },
+ {
+  "id": "sglight_9",
+  "file": "src/graphics/graph3d/sglight.c",
+  "line": 856,
+  "manual": false,
+  "asm": [
+   "lqc2         $vf23, 0x00(%0)",
+   "lqc2         $vf24, 0x10(%0)",
+   "lqc2         $vf25, 0x20(%0)",
+   "viaddi       $vi2,  $vi0,     0xf",
+   "viaddi       $vi2,  $vi2,     0x8",
+   "vsqi.xyzw    $vf23, ($vi2++)",
+   "vsqi.xyzw    $vf24, ($vi2++)",
+   "vsqi.xyzw    $vf25, ($vi2++)"
+  ],
+  "ops": [
+   {
+    "expr": "m0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 8,
+  "fast": null,
+  "fast_reason": "instruction port_vu0_viaddi(2, 0, 15);"
+ },
+ {
+  "id": "sglight_10",
+  "file": "src/graphics/graph3d/sglight.c",
+  "line": 1256,
+  "manual": false,
+  "asm": [
+   "lqc2           $vf14,   0x00(%0)",
+   "lqc2           $vf15,   0x10(%0)",
+   "lqc2           $vf16,   0x20(%0)",
+   "vsub.xyz       $vf14,   $vf14,   $vf12",
+   "vsub.xyz       $vf15,   $vf15,   $vf12",
+   "vsub.xyz       $vf16,   $vf16,   $vf12",
+   "vmulax.xyz     ACC,     $vf4,    $vf13x",
+   "vmadday.xyz    ACC,     $vf5,    $vf13y",
+   "vmaddz.xyz     $vf26,   $vf6,    $vf13z",
+   "vmul.xyz       $vf23,   $vf14,   $vf14",
+   "vmul.xyz       $vf24,   $vf15,   $vf15",
+   "vmul.xyz       $vf25,   $vf16,   $vf16",
+   "vmul.xyz       $vf14,   $vf26,   $vf14",
+   "vmul.xyz       $vf15,   $vf26,   $vf15",
+   "vmul.xyz       $vf16,   $vf26,   $vf16",
+   "vadday.x       ACCx,    $vf23x,  $vf23y",
+   "vmaddz.x       $vf23x,  $vf1x,   $vf23z",
+   "vaddax.y       ACCy,    $vf24y,  $vf24x",
+   "vmaddz.y       $vf23y,  $vf1y,   $vf24z",
+   "vaddax.z       ACCz,    $vf25z,  $vf25x",
+   "vmaddy.z       $vf23z,  $vf1z,   $vf25y",
+   "vdiv           Q,       $vf0w,   $vf23x",
+   "vadday.x       ACCx,    $vf14x,  $vf14y",
+   "vmaddz.x       $vf17x,  $vf1x,   $vf14z",
+   "vaddaz.y       ACCy,    $vf15y,  $vf15z",
+   "vmaddx.y       $vf17y,  $vf1y,   $vf15x",
+   "vaddax.z       ACCz,    $vf16z,  $vf16x",
+   "vmaddy.z       $vf17z,  $vf1z,   $vf16y",
+   "vwaitq",
+   "vaddq.x        $vf27x,  $vf0x,   Q",
+   "vdiv           Q,$vf0w, $vf23y",
+   "lqc2           $vf24,   0x00(%1)",
+   "vmul.xyz       $vf17,   $vf17,   $vf24",
+   "vmaxx.xyz      $vf17,   $vf17,   $vf0x",
+   "vwaitq",
+   "vaddq.y        $vf27y,  $vf0y,   Q",
+   "vdiv           Q,$vf0w, $vf23z",
+   "lqc2           $vf20,   0x10(%1)",
+   "lqc2           $vf21,   0x20(%1)",
+   "lqc2           $vf22,   0x30(%1)",
+   "lqc2           $vf14,   0x40(%1)",
+   "lqc2           $vf15,   0x50(%1)",
+   "lqc2           $vf16,   0x60(%1)",
+   "vwaitq",
+   "vaddq.z        $vf27z,  $vf0z,   Q",
+   "sqc2           $vf27,   0x00(%2)"
+  ],
+  "ops": [
+   {
+    "expr": "grc",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "grm",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "len",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 46,
+  "fast": {
+   "min_exp": -120,
+   "n_guard": 30,
+   "n_obs": 24,
+   "regs_written": [
+    14,
+    15,
+    16,
+    17,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "sglight_11",
+  "file": "src/graphics/graph3d/sglight.c",
+  "line": 1308,
+  "manual": false,
+  "asm": [
+   "lqc2           $vf27, 0x00(%0)",
+   "vmul.xyz       $vf25, $vf27,   $vf17",
+   "vminiw.xyz     $vf25, $vf25,   $vf0w",
+   "vmul.xyz       $vf23, $vf25,   $vf25",
+   "vmulax.xyz     ACC,   $vf20,   $vf25x",
+   "vmadday.xyz    ACC,   $vf21,   $vf25y",
+   "vmaddaz.xyz    ACC,   $vf22,   $vf25z",
+   "vmul.xyz       $vf25, $vf23,   $vf23",
+   "vmul.xyz       $vf25, $vf25,   $vf25",
+   "vmaddax.xyz    ACC,   $vf14,   $vf25x",
+   "vmadday.xyz    ACC,   $vf15,   $vf25y",
+   "vmaddaz.xyz    ACC,   $vf16,   $vf25z",
+   "vmadd.xyz      $vf18, $vf18,   $vf1"
+  ],
+  "ops": [
+   {
+    "expr": "len",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 13,
+  "fast": {
+   "min_exp": -120,
+   "n_guard": 30,
+   "n_obs": 15,
+   "regs_written": [
+    18,
+    23,
+    25,
+    27
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "sglight_12",
+  "file": "src/graphics/graph3d/sglight.c",
+  "line": 1355,
+  "manual": false,
+  "asm": [
+   "lqc2           $vf14, 0x00(%0)",
+   "lqc2           $vf15, 0x10(%0)",
+   "lqc2           $vf16, 0x20(%0)",
+   "vsub.xyz       $vf14, $vf14,    $vf12",
+   "vsub.xyz       $vf15, $vf15,    $vf12",
+   "vsub.xyz       $vf16, $vf16,    $vf12",
+   "vmulax.xyz     ACC,   $vf4,     $vf13x",
+   "vmadday.xyz    ACC,   $vf5,     $vf13y",
+   "vmaddz.xyz     $vf26, $vf6,     $vf13z",
+   "vmul.xyz       $vf23, $vf14,    $vf14",
+   "vmul.xyz       $vf24, $vf15,    $vf15",
+   "vmul.xyz       $vf25, $vf16,    $vf16",
+   "lqc2           $vf20, 0x50(%0)",
+   "lqc2           $vf21, 0x60(%0)",
+   "lqc2           $vf22, 0x70(%0)",
+   "vmul.xyz       $vf20, $vf20,    $vf14",
+   "vmul.xyz       $vf21, $vf21,    $vf15",
+   "vmul.xyz       $vf22, $vf22,    $vf16",
+   "vadday.x       ACC,   $vf23,    $vf23y",
+   "vmaddz.x       $vf23, $vf1,     $vf23z",
+   "vaddax.y       ACC,   $vf24,    $vf24x",
+   "vmaddz.y       $vf23, $vf1,     $vf24z",
+   "vaddax.z       ACC,   $vf25,    $vf25x",
+   "vmaddy.z       $vf23, $vf1,     $vf25y",
+   "vdiv           Q,     $vf0w,    $vf23x",
+   "vadday.x       ACC,   $vf20,    $vf20y",
+   "vmaddz.x       $vf17, $vf1,     $vf20z",
+   "vaddaz.y       ACC,   $vf21,    $vf21z",
+   "vmaddx.y       $vf17, $vf1,     $vf21x",
+   "vaddax.z       ACC,   $vf22,    $vf22x",
+   "vmaddy.z       $vf17, $vf1,     $vf22y",
+   "vwaitq",
+   "vaddq.x        $vf23, $vf0,     Q",
+   "vdiv           Q,     $vf0w,    $vf23y",
+   "vmul.xyz       $vf14, $vf26,    $vf14",
+   "vmul.xyz       $vf15, $vf26,    $vf15",
+   "vmul.xyz       $vf16, $vf26,    $vf16",
+   "vmaxx.xyz      $vf17, $vf17,    $vf0x",
+   "vwaitq",
+   "vaddq.y        $vf23, $vf0,     Q",
+   "vdiv           Q,     $vf0w,    $vf23z",
+   "vadday.x       ACC,   $vf14,    $vf14y",
+   "vmaddz.x       $vf24, $vf1,     $vf14z",
+   "vaddaz.y       ACC,   $vf15,    $vf15z",
+   "vmaddx.y       $vf24, $vf1,     $vf15x",
+   "vaddax.z       ACC,   $vf16,    $vf16x",
+   "vmaddy.z       $vf24, $vf1,     $vf16y",
+   "vmaxx.xyz      $vf24, $vf24,    $vf0x",
+   "vwaitq",
+   "vaddq.z        $vf23, $vf0,     Q",
+   "vmul.xyz       $vf17, $vf17,    $vf17",
+   "lqc2           $vf27, 0x30(%0)",
+   "lqc2           $vf28, 0x40(%0)",
+   "vmula.xyz      ACC,   $vf17,    $vf23",
+   "vmsub.xyz      $vf17, $vf27,    $vf1",
+   "vmaxx.xyz      $vf17, $vf17,    $vf0x",
+   "vmul.xyz       $vf17, $vf17,    $vf28",
+   "lqc2           $vf26, 0x00(%1)",
+   "vmul.xyz       $vf24, $vf24,    $vf23",
+   "vmul.xyz       $vf24, $vf24,    $vf26",
+   "vminiw.xyz     $vf24, $vf24,    $vf0w",
+   "vmul.xyz       $vf25, $vf24,    $vf24",
+   "vmul.xyz       $vf25, $vf25,    $vf25",
+   "vmul.xyz       $vf25, $vf25,    $vf25",
+   "vmul.xyz       $vf24, $vf24,    $vf17",
+   "vmul.xyz       $vf25, $vf25,    $vf17",
+   "lqc2           $vf20, 0x10(%1)",
+   "lqc2           $vf21, 0x20(%1)",
+   "lqc2           $vf22, 0x30(%1)",
+   "vmulax.xyz     ACC,   $vf18,    $vf1x",
+   "vmaddax.xyz    ACC,   $vf20,    $vf24x",
+   "vmadday.xyz    ACC,   $vf21,    $vf24y",
+   "vmaddaz.xyz    ACC,   $vf22,    $vf24z",
+   "lqc2           $vf14, 0x40(%1)",
+   "lqc2           $vf15, 0x50(%1)",
+   "lqc2           $vf16, 0x60(%1)",
+   "vmaddax.xyz    ACC,   $vf14,    $vf25x",
+   "vmadday.xyz    ACC,   $vf15,    $vf25y",
+   "vmaddz.xyz     $vf18, $vf16,    $vf25z"
+  ],
+  "ops": [
+   {
+    "expr": "cdata",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "mdata",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 79,
+  "fast": {
+   "min_exp": -120,
+   "n_guard": 66,
+   "n_obs": 33,
+   "regs_written": [
+    14,
+    15,
+    16,
+    17,
+    18,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "sglight_13",
+  "file": "src/graphics/graph3d/sglight.c",
+  "line": 1690,
+  "manual": false,
+  "asm": [
+   "lqc2            $vf13, 0x00(%0)",
+   "lqc2            $vf12, 0x00(%1)",
+   "vmulax.xyzw     ACC,   $vf7,    $vf12x",
+   "vmadday.xyzw    ACC,   $vf8,    $vf12y",
+   "vmaddaz.xyzw    ACC,   $vf9,    $vf12z",
+   "vmaddw.xyzw     $vf12, $vf10,   $vf12w"
+  ],
+  "ops": [
+   {
+    "expr": "normal",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "vertex",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 6,
+  "fast": {
+   "min_exp": -72,
+   "n_guard": 20,
+   "n_obs": 8,
+   "regs_written": [
+    12,
+    13
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "sglight_14",
+  "file": "src/graphics/graph3d/sglight.c",
+  "line": 1710,
+  "manual": false,
+  "asm": [
+   "lqc2    $vf18, 0x00(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "first",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 1,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [
+    18
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "sglight_15",
+  "file": "src/graphics/graph3d/sglight.c",
+  "line": 1726,
+  "manual": false,
+  "asm": [
+   "vminiw.xyzw    $vf18, $vf18, $vf19w",
+   "sqc2           $vf18, 0x00(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "pcol",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 2,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [
+    18
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "sglight_16",
+  "file": "src/graphics/graph3d/sglight.c",
+  "line": 2001,
+  "manual": false,
+  "asm": [
+   "lqc2    $vf12, 0(%0)",
+   "lqc2    $vf13, 0(%1)"
+  ],
+  "ops": [
+   {
+    "expr": "pos",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "dir",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 2,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [
+    12,
+    13
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "sglight_17",
+  "file": "src/graphics/graph3d/sglight.c",
+  "line": 2011,
+  "manual": false,
+  "asm": [
+   "lqc2        $vf14, 0(%1)",
+   "vsub.xyz    $vf14, $vf12, $vf14",
+   "vmul.xyz    $vf14, $vf13, $vf14",
+   "vaddy.x     $vf14, $vf14, $vf14y",
+   "vaddz.x     $vf14, $vf14, $vf14z",
+   "qmfc2       %0,    $vf14"
+  ],
+  "ops": [
+   {
+    "expr": "ret",
+    "con": "r",
+    "out": true,
+    "role": "out"
+   },
+   {
+    "expr": "bpos",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 6,
+  "fast": {
+   "min_exp": -96,
+   "n_guard": 9,
+   "n_obs": 3,
+   "regs_written": [
+    14
+   ],
+   "max_A": 66
+  }
+ },
+ {
+  "id": "sgsu_0",
+  "file": "src/graphics/graph3d/sgsu.c",
+  "line": 47,
+  "manual": false,
+  "asm": [
+   "lqc2     $vf12,    0(%0)",
+   "vadd.xyz $vf18xyz, $vf18xyz, $vf12xyz",
+   "sqc2     $vf18,    0(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "v",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 3,
+  "fast": {
+   "min_exp": -48,
+   "n_guard": 6,
+   "n_obs": 3,
+   "regs_written": [
+    12,
+    18
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "sgsu_1",
+  "file": "src/graphics/graph3d/sgsu.c",
+  "line": 302,
+  "manual": false,
+  "asm": [
+   "lq $6, 0x00(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "v0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [
+   6
+  ],
+  "n_insn": 1,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "sgsu_2",
+  "file": "src/graphics/graph3d/sgsu.c",
+  "line": 309,
+  "manual": false,
+  "asm": [
+   "sq $6, 0x00(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "v0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [
+   6
+  ],
+  "n_insn": 1,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "sgsu_3",
+  "file": "src/graphics/graph3d/sgsu.c",
+  "line": 370,
+  "manual": false,
+  "asm": [
+   "lq $6, 0x00(%0)",
+   "lq $7, 0x10(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "svec",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [
+   6,
+   7
+  ],
+  "n_insn": 2,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "sgsu_4",
+  "file": "src/graphics/graph3d/sgsu.c",
+  "line": 378,
+  "manual": false,
+  "asm": [
+   "sq $6, 0x00(%0)",
+   "sq $7, 0x10(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "dvec",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [
+   6,
+   7
+  ],
+  "n_insn": 2,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "sgsu_5",
+  "file": "src/graphics/graph3d/sgsu.c",
+  "line": 1722,
+  "manual": false,
+  "asm": [
+   "lqc2    $vf4, 0x00(%0)",
+   "lqc2    $vf5, 0x10(%0)",
+   "lqc2    $vf6, 0x20(%0)",
+   "lqc2    $vf7, 0x30(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "m0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 4,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "sgsu_6",
+  "file": "src/graphics/graph3d/sgsu.c",
+  "line": 1732,
+  "manual": false,
+  "asm": [
+   "lqc2    $vf8,  0x00(%0)",
+   "lqc2    $vf9,  0x10(%0)",
+   "lqc2    $vf10, 0x20(%0)",
+   "lqc2    $vf11, 0x30(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "m0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 4,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [
+    8,
+    9,
+    10,
+    11
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "sgsu_7",
+  "file": "src/graphics/graph3d/sgsu.c",
+  "line": 1742,
+  "manual": false,
+  "asm": [
+   "lqc2    $vf8,  0x00(%0)",
+   "lqc2    $vf9,  0x10(%0)",
+   "lqc2    $vf10, 0x20(%0)",
+   "lqc2    $vf11, 0x30(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "m0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 4,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [
+    8,
+    9,
+    10,
+    11
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "sgsu_8",
+  "file": "src/graphics/graph3d/sgsu.c",
+  "line": 1752,
+  "manual": false,
+  "asm": [
+   "lqc2         $vf13,     0x00(%1)",
+   "vmulax.xyzw  ACCxyzw,   $vf4xyzw, $vf13x",
+   "vmadday.xyzw ACCxyzw,   $vf5xyzw, $vf13y",
+   "vmaddaz.xyzw ACCxyzw,   $vf6xyzw, $vf13z",
+   "vmaddw.xyzw  $vf12xyzw, $vf7xyzw, $vf13w",
+   "lq           $6,        0x00(%2)",
+   "sq           $6,        0x10(%0)",
+   "sqc2         $vf12,     0x00(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "dp",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "n",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [
+   6
+  ],
+  "n_insn": 8,
+  "fast": {
+   "min_exp": -72,
+   "n_guard": 20,
+   "n_obs": 8,
+   "regs_written": [
+    12,
+    13
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "sgsu_9",
+  "file": "src/graphics/graph3d/sgsu.c",
+  "line": 1766,
+  "manual": false,
+  "asm": [
+   "vminiw.xyzw $vf18xyzw, $vf18xyzw, $vf19w",
+   "vftoi0.xyzw $vf18xyzw, $vf18xyzw",
+   "sqc2        $vf18,     0(%0)"
+  ],
+  "ops": [
+   {
+    "expr": "v0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 3,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [
+    18
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "shadow_0",
+  "file": "src/graphics/graph3d/shadow.c",
+  "line": 295,
+  "manual": false,
+  "asm": [
+   "lqc2            $vf12, 0(%0)",
+   "vmulax.xyzw     ACC,   $vf4,    $vf12x",
+   "vmadday.xyzw    ACC,   $vf5,    $vf12y",
+   "vmaddaz.xyzw    ACC,   $vf6,    $vf12z",
+   "vmaddw.xyz      $vf13, $vf7,    $vf0w",
+   "vsubw.w         $vf14, $vf0,    $vf12",
+   "vmove.w         $vf13, $vf12",
+   "lqc2            $vf12, 0x10(%0)",
+   "vmulax.xyzw     ACC,   $vf8,    $vf12x",
+   "vmadday.xyzw    ACC,   $vf9,    $vf12y",
+   "vmaddaz.xyzw    ACC,   $vf10,   $vf12z",
+   "vmaddw.xyz      $vf14, $vf11,   $vf0w",
+   "vmulaw.xyz      ACC,   $vf13,   $vf13w",
+   "vmaddw.xyz      $vf15, $vf14,   $vf14w",
+   "vmove.w         $vf15, $vf0",
+   "sqc2            $vf15, 0(%1)"
+  ],
+  "ops": [
+   {
+    "expr": "v",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "dp",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 16,
+  "fast": {
+   "min_exp": -120,
+   "n_guard": 37,
+   "n_obs": 14,
+   "regs_written": [
+    12,
+    13,
+    14,
+    15
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "shadow_1",
+  "file": "src/graphics/graph3d/shadow.c",
+  "line": 334,
+  "manual": false,
+  "asm": [
+   "lqc2            $vf12, 0(%0)",
+   "vmulax.xyzw     ACC,   $vf4,    $vf12x",
+   "vmadday.xyzw    ACC,   $vf5,    $vf12y",
+   "vmaddaz.xyzw    ACC,   $vf6,    $vf12z",
+   "vmaddw.xyz      $vf13, $vf7,    $vf0w",
+   "vsubw.w         $vf14, $vf0,    $vf12",
+   "vmove.w         $vf13, $vf12",
+   "lqc2            $vf12, 0x10(%0)",
+   "vmulax.xyzw     ACC,   $vf8,    $vf12x",
+   "vmadday.xyzw    ACC,   $vf9,    $vf12y",
+   "vmaddaz.xyzw    ACC,   $vf10,   $vf12z",
+   "vmaddw.xyz      $vf14, $vf11,   $vf0w",
+   "vmulaw.xyz      ACC,   $vf13,   $vf13w",
+   "vmaddw.xyz      $vf15, $vf14,   $vf14w",
+   "vmove.w         $vf15, $vf0",
+   "sqc2            $vf15, 0(%1)"
+  ],
+  "ops": [
+   {
+    "expr": "v",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "dp",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 16,
+  "fast": {
+   "min_exp": -120,
+   "n_guard": 37,
+   "n_obs": 14,
+   "regs_written": [
+    12,
+    13,
+    14,
+    15
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "shadow_2",
+  "file": "src/graphics/graph3d/shadow.c",
+  "line": 367,
+  "manual": false,
+  "asm": [
+   "lqc2            $vf13, 0(%0)",
+   "vmulax.xyzw     ACC,   $vf4, $vf13x",
+   "vmadday.xyzw    ACC,   $vf5, $vf13y",
+   "vmaddaz.xyzw    ACC,   $vf6, $vf13z",
+   "vmaddw.xyzw     $vf12, $vf7, $vf13w",
+   "sqc2            $vf12, 0(%1)"
+  ],
+  "ops": [
+   {
+    "expr": "v",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "dp",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 6,
+  "fast": {
+   "min_exp": -72,
+   "n_guard": 20,
+   "n_obs": 8,
+   "regs_written": [
+    12,
+    13
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "shadow_3",
+  "file": "src/graphics/graph3d/shadow.c",
+  "line": 781,
+  "manual": false,
+  "asm": [
+   "lqc2          $vf16, 0x00(%1)",
+   "lqc2          $vf12, 0x00(%2)",
+   "lqc2          $vf13, 0x10(%2)",
+   "lqc2          $vf14, 0x20(%2)",
+   "lqc2          $vf15, 0x30(%2)",
+   "vclipw.xyz    $vf12, $vf16w",
+   "vclipw.xyz    $vf13, $vf16w",
+   "vclipw.xyz    $vf14, $vf16w",
+   "vclipw.xyz    $vf15, $vf16w",
+   "vnop",
+   "vnop",
+   "vnop",
+   "vnop",
+   "vnop",
+   "cfc2          %0,    $vi18"
+  ],
+  "ops": [
+   {
+    "expr": "ret",
+    "con": "r",
+    "out": true,
+    "role": "out"
+   },
+   {
+    "expr": "cul",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "vec",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 15,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [
+    12,
+    13,
+    14,
+    15,
+    16
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "shadow_4",
+  "file": "src/graphics/graph3d/shadow.c",
+  "line": 826,
+  "manual": false,
+  "asm": [
+   "lqc2            $vf12, 0(%1)",
+   "vmulax.xyzw     ACC,   $vf4,  $vf12x",
+   "vmadday.xyzw    ACC,   $vf5,  $vf12y",
+   "vmaddaz.xyzw    ACC,   $vf6,  $vf12z",
+   "vmaddw.xyzw     $vf12, $vf7,  $vf0w",
+   "vclipw.xyz      $vf12, $vf12w",
+   "sqc2            $vf12, 0(%2)",
+   "vnop",
+   "vnop",
+   "vnop",
+   "cfc2            %0,    $vi18"
+  ],
+  "ops": [
+   {
+    "expr": "ret",
+    "con": "r",
+    "out": true,
+    "role": "out"
+   },
+   {
+    "expr": "v1",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "v0",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 11,
+  "fast": {
+   "min_exp": -72,
+   "n_guard": 19,
+   "n_obs": 8,
+   "regs_written": [
+    12
+   ],
+   "max_A": 63
+  }
+ },
+ {
+  "id": "shadow_5",
+  "file": "src/graphics/graph3d/shadow.c",
+  "line": 1523,
+  "manual": false,
+  "asm": [
+   "lqc2        $vf12,0(%0)",
+   "vftoi0.xyzw $vf12xyzw,  $vf12xyzw",
+   "sqc2        $vf12,0(%1)"
+  ],
+  "ops": [
+   {
+    "expr": "in",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   },
+   {
+    "expr": "out",
+    "con": "r",
+    "out": false,
+    "role": "ptr"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 3,
+  "fast": {
+   "min_exp": 0,
+   "n_guard": 0,
+   "n_obs": 0,
+   "regs_written": [
+    12
+   ],
+   "max_A": 100
+  }
+ },
+ {
+  "id": "eekernel_0",
+  "file": "include/ee/eekernel.h",
+  "line": 44,
+  "manual": false,
+  "asm": [
+   "sync.l",
+   "ei"
+  ],
+  "ops": [],
+  "gprs": [],
+  "n_insn": 2,
+  "fast": null,
+  "fast_reason": "no effect"
+ },
+ {
+  "id": "libpc_0",
+  "file": "include/sce/libpc.h",
+  "line": 6,
+  "manual": false,
+  "asm": [
+   "mfpc %0, 0"
+  ],
+  "ops": [
+   {
+    "expr": "ctr0",
+    "con": "r",
+    "out": true,
+    "role": "out"
+   }
+  ],
+  "gprs": [],
+  "n_insn": 1,
+  "fast": null,
+  "fast_reason": "instruction PORT_SETBITS32(_a0, port_pc_counter0());"
+ }
+]

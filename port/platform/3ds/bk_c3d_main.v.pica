@@ -1,0 +1,183 @@
+; 3D vertex shader of the citro3d backend, families LIT and PRESET (task 3.3). Specification: port/render/vu1sw.c vu1sw_main (VU1 sgsuv / sgsuvp0 / sgsuvp2).
+; Uniforms: q[0..68] = the BkUniMain block in VU qword order, EXCEPT q[8..11] which the backend (bk_c3d_uni.c) replaces by the rows of
+;   C = P * K * WS * (LW when LW is applied)   (4 dph give the clip position, K and P map GS window space to the PICA clip space, docs/phase3/3.3-pica-shaders.md 2)
+; everything else is the block as the HLE built it (colours 0..255, matrices that stay columns are used with mul/mad). Bools: see below.
+; Inputs: v0 pos, v1 nrm, v2 st, v3 baked rgb (PRESET only, 0..255).
+; Outputs: position, texcoord0 = (s,t), texcoord1 = ((F + 0.5)/256, 0.5) = fog ramp coordinate, color = (rgb/255, min(2*alpha,255)/255).
+.fvec q[69]
+.constf kc(0.0, 1.0, 0.00392156862745098, 255.0)       ; 0, 1, 1/255, 255
+.constf kd(2.0, 0.01, 0.001, 0.001953125)              ; 2, 0.01, 0.001, 0.5/256
+.constf ke(0.00390625, 0.5, 1.0e-30, 0.0)              ; 1/256, 0.5, tiny
+.bool b_baked                                          ; PRESET: add the baked vertex colour before the clamp
+.bool b_extra                                          ; spot_groups > 0 or point_groups > 0
+.bool b_spot
+.bool b_point
+.bool b_nolw                                           ; positions already in world space (DRAWTYPE2W)
+.out outpos position
+.out outtc0 texcoord0
+.out outtc1 texcoord1
+.out outclr color
+
+.proc main
+	; clip position (row r of C . (pos, 1))
+	dph r0.x, v0, q[8]
+	dph r0.y, v0, q[9]
+	dph r0.z, v0, q[10]
+	dph r0.w, v0, q[11]
+	mov outpos, r0
+	rcp r1, r0.wwww                          ; Q = 1/s.w
+	mov outtc0, v2
+	; fog F = clamp(A + B*Q, min, max), truncated; texcoord1 addresses texel F of the 256 texel ramp
+	mul r2, q[24].wwww, r1
+	add r2, q[24].zzzz, r2
+	max r2, q[24].xxxx, r2
+	min r2, q[24].yyyy, r2
+	flr r2, r2
+	mul r2, ke.xxxx, r2
+	add r2, kd.wwww, r2
+	mov r3.x, r2.x
+	mov r3.y, ke.y
+	mov outtc1, r3
+
+	; ---- parallel lights, lanes = lights 0..2 ----
+	mul r2, q[25], v1.xxxx
+	mad r2, v1.yyyy, q[26], r2
+	mad r2, v1.zzzz, q[27], r2
+	max r2, kc.xxxx, r2                      ; dif_i = max(n.L_i, 0)
+	mul r3, q[28], v1.xxxx
+	mad r3, v1.yyyy, q[29], r3
+	mad r3, v1.zzzz, q[30], r3
+	max r3, kc.xxxx, r3
+	mul r3, r3, r3
+	mul r3, r3, r3
+	mul r3, r3, r3                           ; spc_i = max(n.H_i, 0)^8
+	mov r4, q[46]                            ; ambient
+	mad r4, r2.xxxx, q[47], r4
+	mad r4, r2.yyyy, q[48], r4
+	mad r4, r2.zzzz, q[49], r4
+	mad r4, r3.xxxx, q[50], r4
+	mad r4, r3.yyyy, q[51], r4
+	mad r4, r3.zzzz, q[52], r4
+	ifu b_baked
+		add r4, r4, v3
+	.end
+	min r4, q[46].wwww, r4                   ; clamp to 255 (before the integer truncation, like the VU)
+	max r4, kc.xxxx, r4
+	flr r4, r4
+
+	; ---- extra lights (sgexlit): added to the packed integer colour ----
+	ifu b_extra
+		mul r5, q[16], v1.xxxx
+		mad r5, v1.yyyy, q[17], r5
+		mad r5, v1.zzzz, q[18], r5           ; nw = ROT * n
+		ifu b_nolw
+			mov r6, v0
+		.else
+			mul r6, q[20], v0.xxxx
+			mad r6, v0.yyyy, q[21], r6
+			mad r6, v0.zzzz, q[22], r6
+			add r6, q[23], r6                ; pw = LW * (pos, 1)
+		.end
+		mov r7, kc.xxxx                      ; added colour
+		ifu b_point
+			add r8, q[42], -r6
+			add r9, q[43], -r6
+			add r10, q[44], -r6
+			dp3 r11.x, r8, r8
+			dp3 r11.y, r9, r9
+			dp3 r11.z, r10, r10              ; |d_i|^2
+			dp3 r12.x, r5, r8
+			dp3 r12.y, r5, r9
+			mov r13.x, r10.x                 ; third light: N.y term uses d1.z (microcode bug of docs 3.0 correction 1, reproduced)
+			mov r13.y, r9.z
+			mov r13.z, r10.z
+			dp3 r12.z, r5, r13
+			mul r12, q[60], r12              ; b_i = PB_i * (N.d_i)
+			sge r13, r12, kd.yyyy
+			max r13.x, r13.x, r13.y
+			max r13.x, r13.x, r13.z          ; any b_i >= 0.01
+			max r12, kc.xxxx, r12
+			max r14, ke.zzzz, r11
+			rcp r15.x, r14.xxxx
+			rcp r15.y, r14.yyyy
+			rcp r15.z, r14.zzzz
+			mul r12, r12, r15
+			min r12, kc.yyyy, r12            ; x_i = min(b/|d|^2, 1)
+			slt r14, kc.xxxx, r11
+			mul r12, r12, r14                ; 0 where |d|^2 = 0
+			mul r14, r12, r12
+			mul r14, r14, r14                ; x^4
+			mul r15, q[61], r12.xxxx
+			mad r15, r12.yyyy, q[62], r15
+			mad r15, r12.zzzz, q[63], r15
+			mad r15, r14.xxxx, q[64], r15
+			mad r15, r14.yyyy, q[65], r15
+			mad r15, r14.zzzz, q[66], r15
+			mad r7, r15, r13.xxxx, r7
+		.end
+		ifu b_spot
+			add r8, q[31], -r6
+			add r9, q[32], -r6
+			add r10, q[33], -r6
+			dp3 r11.x, r8, r8
+			dp3 r11.y, r9, r9
+			dp3 r11.z, r10, r10              ; |d_i|^2
+			dp3 r12.x, q[36], r8
+			dp3 r12.y, q[37], r9
+			dp3 r12.z, q[38], r10
+			max r12, kc.xxxx, r12
+			mul r12, r12, r12                ; (axis.d)^2
+			max r14, ke.zzzz, r11
+			rcp r13.x, r14.xxxx
+			rcp r13.y, r14.yyyy
+			rcp r13.z, r14.zzzz
+			slt r15, kc.xxxx, r11            ; |d|^2 > 0
+			mul r12, r12, r13
+			mul r12, r12, r15
+			add r12, -q[34], r12             ; c_i = (axis.d)^2/|d|^2 - I_i
+			sge r0, r12, kc.xxxx
+			max r0.x, r0.x, r0.y
+			max r0.x, r0.x, r0.z             ; any c_i >= 0
+			max r1, kc.xxxx, r12
+			mul r1, q[35], r1
+			min r1, kc.yyyy, r1              ; s_i = min(max(c_i,0) * J_i, 1)
+			dp3 r12.x, r5, r8
+			dp3 r12.y, r5, r9
+			dp3 r12.z, r5, r10               ; N.d_i
+			sge r2, r12, kd.zzzz
+			max r2.x, r2.x, r2.y
+			max r2.x, r2.x, r2.z             ; any N.d_i >= 0.001
+			mul r0.x, r0.x, r2.x             ; both conditions
+			max r12, kc.xxxx, r12
+			mul r12, q[53], r12
+			mul r12, r12, r13
+			mul r12, r12, r15
+			min r12, kc.yyyy, r12            ; x_i = min(SB_i * max(N.d,0)/|d|^2, 1)
+			mul r2, r12, r12
+			mul r2, r2, r2
+			mul r2, r2, r2                   ; x^8
+			mul r3, r12, r1                  ; x*s
+			mul r2, r2, r1                   ; s*x^8
+			mul r14, q[54], r3.xxxx
+			mad r14, r3.yyyy, q[55], r14
+			mad r14, r3.zzzz, q[56], r14
+			mad r14, r2.xxxx, q[57], r14
+			mad r14, r2.yyyy, q[58], r14
+			mad r14, r2.zzzz, q[59], r14
+			mad r7, r14, r0.xxxx, r7
+		.end
+		add r4, r4, r7
+		min r4, q[46].wwww, r4
+		flr r4, r4
+	.end
+
+	; ---- colour out: rgb/255, alpha = min(2*alpha, 255)/255 ----
+	mul r0, kc.zzzz, r4
+	mov r1, q[47].wwww
+	flr r1, r1
+	mul r1, kd.xxxx, r1
+	min r1, kc.wwww, r1
+	mul r0.w, kc.zzzz, r1.xxxx
+	mov outclr, r0
+	end
+.end

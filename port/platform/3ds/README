@@ -1,0 +1,3 @@
+Nintendo 3DS platform layer (task 2.1): plat_3ds.c implements platform.h with libctru (no renderer yet).
+Built by port/CMakeLists.txt (target zero3ds -> build/port/3ds/zero3ds.3dsx). See docs/phase2/2.1-3ds-platform.md.
+Toolchain-default flags, never includes game/Sony headers. Game, HAL and the ARM unit tests (port/tests/arm/) use the game flags.

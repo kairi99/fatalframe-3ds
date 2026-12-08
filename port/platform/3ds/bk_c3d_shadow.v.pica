@@ -1,0 +1,56 @@
+; 3D vertex shader of the citro3d backend, families CASTER and RECEIVER (task 3.3). Specification: port/render/vu1sw.c vu1sw_caster / vu1sw_receiver (sgsuvs).
+; Uniforms: q[0..26] = the BkUniShadow block in VU qword order, q[8..11] replaced by the rows of C = P * K * WS (see bk_c3d_main.v.pica).
+; Inputs: v0 pos; CASTER: v1 = (s,t); RECEIVER: no further attribute.
+; b_recv = 1: RECEIVER: uv = (LIP * (pos,1)).xy as texcoord0, fog like the main shader, colour q[23] (shadow colour).
+; b_recv = 0: CASTER: texcoord0 = (s,t) as sent, colour q[16] (constant), no fog (F = 255), clip z clamped to [-w, 0] (task 3.4).
+.fvec q[27]
+.constf kc(0.0, 1.0, 0.00392156862745098, 255.0)       ; 0, 1, 1/255, 255
+.constf kd(2.0, 0.01, 0.001, 0.001953125)              ; 2, 0.01, 0.001, 0.5/256
+.constf ke(0.00390625, 0.5, 1.0e-30, 0.0)              ; 1/256, 0.5, tiny
+.bool b_recv
+.out outpos position
+.out outtc0 texcoord0
+.out outtc1 texcoord1
+.out outclr color
+
+.proc main
+	dph r0.x, v0, q[8]
+	dph r0.y, v0, q[9]
+	dph r0.z, v0, q[10]
+	dph r0.w, v0, q[11]
+	ifu b_recv
+		rcp r1, r0.wwww                      ; Q
+		mul r2, q[24].wwww, r1
+		add r2, q[24].zzzz, r2
+		max r2, q[24].xxxx, r2
+		min r2, q[24].yyyy, r2
+		flr r2, r2
+		mul r2, ke.xxxx, r2
+		add r2, kd.wwww, r2
+		mov r3.x, r2.x
+		mov r3.y, ke.y
+		mov outtc1, r3
+		mul r2, q[19], v0.xxxx
+		mad r2, v0.yyyy, q[20], r2
+		mad r2, v0.zzzz, q[21], r2
+		add r2, q[22], r2                    ; LIP * (pos, 1)
+		mov outtc0, r2
+		mov r3, q[23]
+	.else
+		mov outtc0, v1
+		mov outtc1, kc.yyyy                  ; F = 255 (no fog): last texel of the ramp. Every declared output must be written on every path: a real PICA200 never finishes the draw otherwise
+		mov r3, q[16]
+		; casters draw into shadow maps with the depth test off: the GS has no z clipping, the PICA clips z outside [-w, 0] (the game's caster z is far outside the GS
+		; range, 3.4 D-A), so clamp it (the GS saturates z)
+		max r0.z, -r0.w, r0.z
+		min r0.z, kc.x, r0.z
+	.end
+	mov outpos, r0
+	mul r0, kc.zzzz, r3
+	flr r1, r3
+	mul r1, kd.xxxx, r1.wwww
+	min r1, kc.wwww, r1
+	mul r0.w, kc.zzzz, r1.xxxx
+	mov outclr, r0
+	end
+.end

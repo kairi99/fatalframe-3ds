@@ -1,0 +1,29 @@
+# Copy to sdmc:/zero/run.txt on the SD card. One key=value per line, '#' starts a comment line.
+# Recommended play settings. None of these keys needs a PC or any other helper.
+mode=play
+gfx=render
+audio=on
+dskip=1
+rthread=1
+c3d_wsplit=1
+c3d_split=20
+c3d_pace=2
+c3d_stcache=1
+bksplit=1
+canon=1
+native=2
+texid=1
+logsync=1
+upcopy=1
+copylazy=1
+sdtidy=1
+asnd=1
+evsync=1
+idfast=1
+skfast=2
+evcatch=1
+evstretch=1
+# bottom screen shows the floor map; tap it to switch to the log console and back
+bmap=1
+# gyro aims the viewfinder (gyro=2 also aims the flashlight); 0 = off
+gyro=1

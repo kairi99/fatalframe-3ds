@@ -1,0 +1,3 @@
+[submodule "third_party/Himuro"]
+	path = third_party/Himuro
+	url = https://github.com/Mikompilation/Himuro.git
