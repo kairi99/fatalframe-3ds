@@ -117,6 +117,7 @@ static int g_quit;
 static uint32_t g_fatal_at, g_fatal_on;  /* test (task 7.10): fatal_at=TICK raises a fatal error on fatal_on=0 game, 1 render or 2 backend thread */
 static void fatal_test(void) { plat_fatal("test: fatal_at=%u fatal_on=%u", (unsigned)g_fatal_at, (unsigned)g_fatal_on); }
 static uint32_t g_dump_at;               /* dump_at=TICK (task 8.7): ask for the draw-list dump at this tick, as the button combination does (tests) */
+static int g_dump_touch;                /* touchdump=1: touching the bottom screen asks for a draw-list dump (developer runs). Default off: a tap in play froze the game for about a minute per dump (owner, 7.30 review) */
 static int g_dump_send = 1, g_dump_fired;   /* dump_send=0: the files of a dump are not returned over the link at the end of the run */
 extern void bk_c3d_dump_request(void) __attribute__((weak));          /* bk_c3d.c (absent with the null backend) */
 extern const char *bk_c3d_dump_file(unsigned i) __attribute__((weak));
@@ -132,6 +133,7 @@ static u32 *g_soc_buf;
 static time_t g_t0_wall;
 static off_t g_bench_log_off;
 static int g_lowmem_ok;
+static int g_relaunch;                  /* HOME build: the exit hands over to a new start of the game (aptExit does the jump, so libctru's exit must run) */
 static char g_csv_name[64], g_mp_name[64];
 #ifdef PORT_EE_HEAP
 static unsigned g_min_heap_kib = 60000;   /* the big emulated-memory blocks (~57 MiB) are malloc'ed at start-up */
@@ -386,7 +388,7 @@ void __real___libctru_exit(int rc) __attribute__((noreturn));
 void __wrap___libctru_exit(int rc) __attribute__((noreturn));
 void __wrap___libctru_exit(int rc)
 {
-    if (!__system_retAddr || g_fatal_live) { svcExitProcess(); for (;;) { } }
+    if ((!__system_retAddr && !g_relaunch) || g_fatal_live) { svcExitProcess(); for (;;) { } }
     __real___libctru_exit(rc);
 }
 static void req_exit(const char *why)
@@ -460,7 +462,7 @@ extern void plat3ds_bmap_release(void);   /* bmap_3ds.c (task 7.28) */
 static void wait_start(const char *why)
 {
     static int waited;
-    if (!g_gfx_ready || waited || g_chain[0] || (g_link && !g_link_dead)) return;   /* chain: zloader has the result files, no wait */   /* linked: the PC has the log, return to the launcher */
+    if (!g_gfx_ready || waited || g_relaunch || g_chain[0] || (g_link && !g_link_dead)) return;   /* chain: zloader has the result files, no wait */   /* linked: the PC has the log, return to the launcher */
     waited = 1;
     wd_off();                                         /* the user's wait: no watchdog */
     plat3ds_bmap_release();                           /* task 7.28 */
@@ -596,6 +598,7 @@ static int cfg_line(char *line)
         else if (!strcmp(k, "fatal_at")) g_fatal_at = (uint32_t)strtoul(v, NULL, 0);
         else if (!strcmp(k, "fatal_on")) g_fatal_on = (uint32_t)strtoul(v, NULL, 0);
         else if (!strcmp(k, "dump_at")) g_dump_at = (uint32_t)strtoul(v, NULL, 0);   /* task 8.7: draw-list dump of the next 3 drawn frames from this tick (same path as L+R+SELECT) */
+        else if (!strcmp(k, "touchdump")) g_dump_touch = atoi(v);
         else if (!strcmp(k, "dump_send")) g_dump_send = atoi(v);                      /* task 8.7: 0 = the dump files stay on the SD card (default: returned over the link at the end of the run) */
         else if (!strcmp(k, "c3d_noprev")) setenv("ZERO_C3D_NOPREV", v, 1);          /* task 8.7 bisect: 1 = drop every draw that samples BK_TARGET_PREV (the feedback draw) */
         else if (!strcmp(k, "c3d_nobloom")) setenv("ZERO_C3D_NOBLOOM", v, 1);        /* task 8.7 bisect: 1 = drop every draw that samples the display (and the copies they trigger) */
@@ -745,6 +748,7 @@ static int cfg_line(char *line)
         else if (!strcmp(k, "stall")) setenv("ZERO_STALL", v, 1);                    /* task 6.26: 1 = stall clocks (game / render / backend thread split, one log line per shown frame over 55 ms), 0 (default) = off */
         else if (!strcmp(k, "c3d_anchor")) setenv("ZERO_C3D_ANCHOR", v, 1);        /* task 6.26: 1 = the present grid of c3d_pace is anchored on the previous target (lost time is given back), 0 (default) = the previous submit */
         else if (!strcmp(k, "evcatch")) setenv("ZERO_EVCATCH", v, 1);               /* task 7.13: 0 = no catch-up of an event scene's lag behind its voice stream (the lag is still measured and logged, the governor still uses it); default 1 in play mode with asnd=1 and no input= */
+        else if (!strcmp(k, "bmaplog")) setenv("ZERO_BMAPLOG", v, 1);                     /* 1 = a tap on the bottom map shows the log console (developer runs); default: a tap switches the map theme */
         else if (!strcmp(k, "bmap")) setenv("ZERO_BMAP", v, 1);                           /* task 7.28: 1 = the bottom screen shows the floor map (a tap on it switches to the log console and back), 2 = zoomed out; 0 = the log console (default) */
         else if (!strcmp(k, "evstretch")) setenv("ZERO_EVSTRETCH", v, 1);           /* task 7.26: 1 = an event scene whose picture cannot hold 60 ticks/s plays its sound slower (output rate of the game channel, pitch drops with it) so the lag behind the voice stream stays small; default 0 */
         else if (!strcmp(k, "evsync")) setenv("ZERO_EVSYNC", v, 1);                 /* task 6.88: 1 (default in play mode) = in-engine event scenes draw one tick in four, then one in six, while the game runs slower than real time (every drawn frame stays identical; 0 = off) */
@@ -935,6 +939,9 @@ void plat_init(int argc, char **argv)
             FILE *rf = fopen(ZDIR "/run.txt", "r");
             char l[300];
             int play = 0, tag = 0;
+#ifdef ZERO_CIA
+            play = !rf;   /* no run.txt in a CIA install = the built-in play settings = play mode */
+#endif
             while (rf && fgets(l, sizeof l, rf)) { play |= !strncmp(l, "mode=play", 9); tag |= !strncmp(l, "tag=", 4); }
             if (rf) fclose(rf);
             rot = play && !tag;
@@ -977,6 +984,16 @@ void plat_init(int argc, char **argv)
         int i, any = 0;
         for (i = 1; i < argc && argv; i++) { char w[300]; snprintf(w, sizeof w, "%s", argv[i]); any |= cfg_line(w); }
         if (!any && file_exists(ZDIR "/run.txt")) cfg_parse(ZDIR "/run.txt");
+#ifdef ZERO_CIA
+        else if (!any) {   /* task 7.30: installed from the HOME menu there is no argv and normally no run.txt: the recommended play settings (docs/run.txt.example of the public branch) */
+            static const char *const cia_set[] = { "mode=play", "gfx=render", "audio=on", "dskip=1", "rthread=1", "c3d_wsplit=1", "c3d_split=20", "c3d_pace=2",
+                "c3d_stcache=1", "bksplit=1", "canon=1", "native=2", "texid=1", "logsync=1", "upcopy=1", "copylazy=1", "sdtidy=1", "asnd=1", "evsync=1", "idfast=1",
+                "skfast=2", "evcatch=1", "evstretch=1", "bmap=1", "gyro=1" };
+            unsigned j;
+            for (j = 0; j < sizeof cia_set / sizeof *cia_set; j++) { char w[64]; snprintf(w, sizeof w, "%s", cia_set[j]); cfg_line(w); }
+            plat_log("CIA: no run.txt, built-in play settings\n");
+        }
+#endif
         if (any) plat_log("settings from argv (run.txt not read)\n");
     }
     if (g_tag[0] && g_log) {                      /* one log file per preset */
@@ -1009,9 +1026,28 @@ void plat_init(int argc, char **argv)
          * buffer per vector argument, results via stdio) and always runs. A smaller heap area means the loader gave the program less
          * memory than the earlier runs had (a different way of starting the Homebrew Launcher). */
         unsigned heap = (unsigned)((fake_heap_end - fake_heap_start) / 1024);
+#ifdef ZERO_CIA
+        /* The first start after another program (an install with FBI, the Homebrew Launcher) can get the 64 MB mode; the owner's console: starting the game
+         * again is enough. So the game starts itself again, once: the flag file stops a loop if the second start is small too. */
+        if (g_mode != M_UNIT && !g_movietest[0] && !g_lowmem_ok && heap < g_min_heap_kib && !file_exists(ZDIR "/relaunch.flag")) {
+            FILE *rf = fopen(ZDIR "/relaunch.flag", "w");
+            if (rf) {
+                fclose(rf);
+                plat_log("zero3ds: started in the small memory mode (heap area %u KiB, needed %u KiB): the game starts itself again, once\n", heap, g_min_heap_kib);
+                aptSetChainloaderToSelf();
+                g_relaunch = 1; g_mode = M_MENU; g_frames = 0; g_profile = 0; g_rc = 0; g_quit = 1;
+                return;
+            }
+        }
+        unlink(ZDIR "/relaunch.flag");            /* enough memory, or the second start was small too (message below): the next start may try again */
+#endif
         if (g_mode != M_UNIT && !g_movietest[0] && !g_lowmem_ok && heap < g_min_heap_kib) {
             plat_log("zero3ds: LOW-MEMORY MODE: started with a heap area of %u KiB, the game needs at least %u KiB. Nothing was run. "
+#ifdef ZERO_CIA
+                     "Start the game again. If this screen comes back, turn the console fully off (hold POWER, Power off) and on first.\n", heap, g_min_heap_kib);
+#else
                      "Open the Homebrew Launcher the same way as earlier runs and start the program again.\n", heap, g_min_heap_kib);
+#endif
             g_mode = M_MENU; g_frames = 0; g_profile = 0;   /* so shutdown writes no report */
             g_rc = 4; g_quit = 1;
             return;
@@ -1169,6 +1205,10 @@ static void real_pad_scan(void)
             static uint64_t dsince;
             static int dlatch;
             const u32 dw = KEY_L | KEY_R | KEY_SELECT;
+#ifdef ZERO_CIA
+            if (!g_dump_touch) { dsince = 0; dlatch = 0; }   /* HOME install: no dump from the buttons either unless touchdump=1 (a late START in the exit combination would start one) */
+            else
+#endif
             if ((h & (dw | KEY_START)) != dw) { dsince = 0; dlatch = 0; }
             else if (!dlatch) {
                 if (!dsince) dsince = ticks_now();
@@ -1179,7 +1219,7 @@ static void real_pad_scan(void)
         {   /* touching the bottom screen asks for the same dump at once: no game button is involved (SELECT opened the map before the L+R+SELECT trigger fired) */
             static int touched;
             int t = (h & KEY_TOUCH) != 0;
-            if (t && !touched) { plat_log("dump: bottom screen touched: dump requested\n"); if (bk_c3d_dump_request) bk_c3d_dump_request(); }
+            if (t && !touched && g_dump_touch) { plat_log("dump: bottom screen touched: dump requested\n"); if (bk_c3d_dump_request) bk_c3d_dump_request(); }
             touched = t;
         }
     } else if ((h & KEY_START) && (h & KEY_SELECT)) req_exit("START+SELECT");

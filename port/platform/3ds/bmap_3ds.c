@@ -21,6 +21,7 @@ static uint16_t *img;
 static PrintConsole *live;                     /* the console consoleInit(GFX_BOTTOM) set up */
 static volatile int state;                     /* 0 not started, 1 running, -1 stopped (the console stays as it is) */
 static int view_map = 1, touch_prev;
+static int dark = 1, tap_log = -1;             /* owner, 7.30 review: a tap switches the map between a dark (default) and a bright theme; the log console only with key bmaplog=1 (developer runs) */
 static uint64_t next_us;
 static uint32_t n_draw;
 static uint64_t us_draw, us_max;
@@ -71,10 +72,15 @@ static void poll_body(void)
         img = malloc(320 * 240 * 2);
         if (!live || !img) { free(img); img = NULL; state = -1; plat_log("bmap: no console or out of memory (150 KiB), the log console stays\n"); return; }
         memset(img, 0, 320 * 240 * 2); state = 1; force = 1;
-        plat_log("bmap: bottom screen map: a tap on the bottom screen switches between the map and the log console\n");
+        plat_log("bmap: bottom screen map: a tap on the bottom screen switches between the dark and the bright theme (bmaplog=1: between the map and the log console)\n");
     }
     tap = (hidKeysHeld() & KEY_TOUCH) != 0;
-    if (tap && !touch_prev) { view_map ^= 1; force = 1; plat_log("bmap: tap, now showing the %s\n", view_map ? "map" : "log"); if (!view_map) { show_log(); return; } }
+    if (tap_log < 0) { const char *e = getenv("ZERO_BMAPLOG"); tap_log = e && e[0] == '1'; }
+    if (tap && !touch_prev) {
+        force = 1;
+        if (tap_log) { view_map ^= 1; plat_log("bmap: tap, now showing the %s\n", view_map ? "map" : "log"); if (!view_map) { touch_prev = tap; show_log(); return; } }
+        else { dark ^= 1; plat_log("bmap: tap, %s theme\n", dark ? "dark" : "bright"); }
+    }
     touch_prev = tap;
     if (!view_map) return;
     if (live->PrintChar != swallow) { live->PrintChar = swallow; force = 1; }   /* first time, back from the log, or a movie re-initialised the console */
@@ -87,7 +93,10 @@ static void poll_body(void)
         if (!changed && !force) return;
         {
             uint64_t t0 = plat_time_us(), dt;
-            for (x = 0; x < 320; x++) { uint16_t *col = fb + x * 240 + 239; for (y = 0; y < 240; y++) col[-y] = img[y * 320 + x]; }
+            if (dark)                                 /* dark theme: 3/8 of the brightness (1/4 + 1/8 per RGB565 channel) */
+                for (x = 0; x < 320; x++) { uint16_t *col = fb + x * 240 + 239; for (y = 0; y < 240; y++) { uint16_t p = img[y * 320 + x]; col[-y] = (uint16_t)(((p >> 2) & 0x39E7) + ((p >> 3) & 0x18E3)); } }
+            else
+                for (x = 0; x < 320; x++) { uint16_t *col = fb + x * 240 + 239; for (y = 0; y < 240; y++) col[-y] = img[y * 320 + x]; }
             present();
             dt = plat_time_us() - t0; n_draw++; us_draw += dt; if (dt > us_max) us_max = dt;
             if (n_draw == 1 || n_draw % 200 == 0) plat_log("bmap: copy + flush %u us mean, %u us max over %u draws\n", (unsigned)(us_draw / n_draw), (unsigned)us_max, (unsigned)n_draw);

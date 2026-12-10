@@ -17,7 +17,7 @@ Honest summary: playable from the start up to the parts that were tested, at rou
 Fights and mirror rooms are slower. Not everything has been played through; expect bugs.
 
 Features:
-- Bottom screen shows the floor map; tap the bottom screen to switch between the map and the log console.
+- Bottom screen shows the floor map; tap the bottom screen to switch the map between a dark and a bright look.
 - Gyro aiming of the camera in the viewfinder (setting `gyro=1`).
 - Movies (you convert them from your own disc, see the install guide).
 - Saves on the SD card; PS2 save files (`.psu`, PCSX2 folder cards) can be imported (see the install guide, import is lightly tested).
@@ -28,11 +28,27 @@ Features:
 - Custom firmware with the Homebrew Launcher.
 - Your own dump of the US disc (SLUS_203.88) as an ISO or extracted files.
 - A DSP firmware dump from your own console (`dspfirm.cdc`) for sound.
-- A Linux PC to build (WSL on Windows is untested).
+- A PC to build: Linux, macOS or Windows (with WSL). Only Debian Linux was tested; macOS and Windows are untested.
 
-## Build and install
+## Install
 
-See [docs/INSTALL.md](docs/INSTALL.md). A sample settings file is in [docs/run.txt.example](docs/run.txt.example).
+One command builds the game from your own disc dump and makes a folder for the SD card.
+Linux and macOS:
+
+```
+git clone --recurse-submodules https://github.com/kairi99/fatalframe-3ds.git
+cd fatalframe-3ds
+./install.sh "/path/to/Fatal Frame (USA).iso"
+```
+
+Windows (needs WSL, `wsl --install -d Ubuntu`): double-click `install.bat`, or run `install.bat C:\path\to\FatalFrame.iso`.
+
+The script installs missing tools (it asks once before it uses sudo), builds the HOME-menu CIA, converts the movies, and fills `build/sdcard/`.
+Copy the contents of `build/sdcard/` to the root of the SD card, install `cias/zero3ds.cia` with FBI, dump `dspfirm.cdc` with DSP1 for sound, and start Fatal Frame from the HOME menu.
+Only Debian Linux was tested. The macOS and Windows scripts are untested.
+Details, the manual steps and troubleshooting: [docs/INSTALL.md](docs/INSTALL.md). A sample settings file for the Homebrew Launcher version is in [docs/run.txt.example](docs/run.txt.example).
+
+Do not share the `.cia`: it holds data and art made from your disc.
 
 ## Reporting problems
 
@@ -60,7 +76,7 @@ Never attach game files, `dspfirm.cdc`, or save files you do not want public.
 assets from the disc (no textures, models, audio, movies or tables). The game's logic comes from the community
 decompilation Himuro (the submodule `third_party/Himuro`, upstream plus `patches/himuro-port.patch`), which is reconstructed source code of the game's own program;
 this project adds the platform layer (graphics, sound, input, saves) and tools. The build extracts data tables from your own
-executable. Do not share what you build or put on the SD card: the `.3dsx` embeds data extracted from the game executable,
+executable. Do not share what you build or put on the SD card: the `.cia` and the `.3dsx` embed data extracted from the game executable (and art from the disc),
 and `sdmc:/zero/` holds game data. Use it only with a game you own.
 
 ## Licence
