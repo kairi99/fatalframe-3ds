@@ -14,11 +14,15 @@
 #define RT_TICK 4u
 extern uint64_t rt_acc[8], rt_tk[5], rt_last;
 extern uint32_t rt_cat, rt_calls;
+extern int rt_on;      /* task 7.31: 0 = the hooks do nothing (3DS play mode without gtprof/mprof/stall/tickclock), 1 = clock reads */
 uint64_t plat_clock(void);
 static inline uint32_t rt_in(uint32_t c)
 {
-    uint64_t n = plat_clock();
-    uint32_t o = rt_cat;
+    uint64_t n;
+    uint32_t o;
+    if (!rt_on) return 0;
+    n = plat_clock();
+    o = rt_cat;
     rt_acc[o] += n - rt_last; rt_last = n; rt_cat = c; rt_calls++;
 #ifdef PORT_GFX_DIAG
     if (sp_act) sp_push(n, sp_rtmap[c & 7u]);
@@ -27,7 +31,9 @@ static inline uint32_t rt_in(uint32_t c)
 }
 static inline void rt_out(uint32_t o)
 {
-    uint64_t n = plat_clock();
+    uint64_t n;
+    if (!rt_on) return;
+    n = plat_clock();
     rt_acc[rt_cat] += n - rt_last; rt_last = n; rt_cat = o;
 #ifdef PORT_GFX_DIAG
     if (sp_act) sp_pop(n);

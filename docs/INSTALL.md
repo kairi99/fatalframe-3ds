@@ -110,7 +110,7 @@ This creates `third_party/Himuro/config/us/include/data/*.h` (about 1560 files, 
 ```
 cmake -S port -B build/port/3ds-play -G Ninja \
   -DCMAKE_TOOLCHAIN_FILE="$PWD/port/cmake/toolchain-3ds.cmake" \
-  -DPORT_BK=c3d -DPORT_EE_HEAP=ON
+  -DPORT_BK=c3d -DPORT_EE_HEAP=ON -DPORT_LTO=ON
 ninja -C build/port/3ds-play zero3ds
 ```
 

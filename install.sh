@@ -208,7 +208,7 @@ fi
 # ---------------------------------------------------------------- build
 build_dir() {   # $1 build dir, $2 extra cmake options
     # shellcheck disable=SC2086
-    cmake -S port -B "$1" -G Ninja -DCMAKE_TOOLCHAIN_FILE="$ROOT/port/cmake/toolchain-3ds.cmake" -DPORT_BK=c3d -DPORT_EE_HEAP=ON $2 >/dev/null
+    cmake -S port -B "$1" -G Ninja -DCMAKE_TOOLCHAIN_FILE="$ROOT/port/cmake/toolchain-3ds.cmake" -DPORT_BK=c3d -DPORT_EE_HEAP=ON -DPORT_LTO=ON $2 >/dev/null
     ninja -C "$1" zero3ds
 }
 say "Build: HOME-menu version (CIA)"

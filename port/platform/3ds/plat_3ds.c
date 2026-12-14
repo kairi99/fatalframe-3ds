@@ -255,6 +255,79 @@ static void log_undefer_locked(void)            /* g_log_lock held */
     if (link_ok()) link_send(b, g_ldefer_len);  /* waits for the ring: order of the stream */
     free(b);
 }
+/* task 7.32: key logthr=1 (default in play mode): plat_log only copies the line into a ring; a low-priority thread does the console, SD (with flush) and link writes, so a 20-160 ms SD flush no
+ * longer stops the game or render thread. Full ring: the caller drains the ring and writes its own line, so no line is lost or reordered. plat_shutdown and the watchdog drain it first. */
+#define LRING (64u * 1024u)
+static char *g_lr;                               /* ring bytes, g_log_lock protects g_lr_head / g_lr_len */
+static size_t g_lr_head, g_lr_len, g_lr_max;
+static volatile int g_lt_on, g_lt_stop;
+static int g_logthr = -1;                        /* key logthr: -1 = unset (on in play mode only) */
+static unsigned g_lt_queued, g_lt_direct;
+static LightLock g_io_lock;                      /* whoever writes stdout / SD log / link; taken before g_log_lock, never the other way round */
+static LightEvent g_lt_ev;
+static Thread g_lt_thread;
+/* The screen console is never written here: plat_log prints it on the calling thread, as before. The writer thread printing it crashed the console (run t732_l1, data abort in
+ * consoleDrawChar on core 1, 10 log lines into the start): another thread sets the console up again (consoleInit at the C3D start, movies) while the writer draws a character. */
+static void log_out(const char *b, size_t n, int full)   /* g_io_lock held */
+{
+    if (g_log) { fwrite(b, 1, n, g_log); fflush(g_log); }
+    if (full) mirror(b);
+}
+static void lr_drain(int full)                   /* g_io_lock held: writes everything queued, in order */
+{
+    static char c[4096];
+    for (;;) {
+        size_t n, k;
+        LightLock_Lock(&g_log_lock);
+        n = g_lr_len < sizeof c - 1 ? g_lr_len : sizeof c - 1;
+        k = LRING - g_lr_head < n ? LRING - g_lr_head : n;
+        memcpy(c, g_lr + g_lr_head, k); memcpy(c + k, g_lr, n - k);
+        g_lr_head = (g_lr_head + n) % LRING; g_lr_len -= n;
+        LightLock_Unlock(&g_log_lock);
+        if (!n) return;
+        c[n] = 0;
+        log_out(c, n, full);
+    }
+}
+static void lt_main(void *arg)
+{
+    (void)arg;
+    while (!g_lt_stop) {
+        LightEvent_Wait(&g_lt_ev);
+        LightLock_Lock(&g_io_lock);
+        lr_drain(1);
+        LightLock_Unlock(&g_io_lock);
+    }
+}
+static void log_thread_start(void)
+{
+    s32 prio = 0x3f;
+    if (g_lt_on || g_ldefer || !(g_logthr == 1 || (g_logthr < 0 && g_mode == M_PLAY))) { plat_log("log: %s\n", g_ldefer ? "kept in RAM until the end (logsync=0)" : "written by the calling thread (logthr off)"); return; }
+    if (!(g_lr = malloc(LRING))) { plat_log("log: no memory for the ring, written by the calling thread\n"); return; }
+    LightLock_Init(&g_io_lock);
+    LightEvent_Init(&g_lt_ev, RESET_ONESHOT);
+    APT_SetAppCpuTimeLimit(30);                  /* core 1 is only open to the program with a time limit (the audio threads set the same) */
+    /* core 1 (system core) and the lowest priority 0x3f: the game thread (0), render thread (2) and backend thread (3) have their own cores and the audio threads run above it, so it only ever takes idle time */
+    g_lt_thread = threadCreate(lt_main, NULL, 32 * 1024, prio, 1, false);
+    if (!g_lt_thread) { free(g_lr); g_lr = NULL; plat_log("log: threadCreate failed, written by the calling thread\n"); return; }
+    g_lt_on = 1;
+    plat_log("log: written by a writer thread (logthr, core 1, priority 0x3f, ring %u KiB), flushed to the SD card as each line arrives\n", LRING / 1024u);
+}
+static void log_thread_stop(void)                /* idempotent; every line queued before this is on the SD card when it returns */
+{
+    int was;
+    LightLock_Lock(&g_log_lock);
+    was = g_lt_on; g_lt_on = 0;                  /* from here on plat_log writes directly */
+    LightLock_Unlock(&g_log_lock);
+    if (!was) return;
+    LightLock_Lock(&g_io_lock);
+    lr_drain(1);
+    LightLock_Unlock(&g_io_lock);
+    g_lt_stop = 1;
+    LightEvent_Signal(&g_lt_ev);
+    threadJoin(g_lt_thread, 2000000000ull);      /* bounded: a stuck writer must not hang the exit */
+    plat_log("log: writer thread ended: %u lines queued, %u written by the caller because the ring was full, largest ring fill %u of %u bytes\n", g_lt_queued, g_lt_direct, (unsigned)g_lr_max, LRING);
+}
 void plat_log(const char *fmt, ...)
 {
     char buf[1024];                             /* task 6.26: 512 cut the stall lines */
@@ -264,6 +337,30 @@ void plat_log(const char *fmt, ...)
     vsnprintf(buf, sizeof buf, fmt, ap);
     va_end(ap);
     LightLock_Lock(&g_log_lock);                /* task 6.5: both threads log */
+    if (g_lt_on) {
+        size_t n = strlen(buf), k;
+        fputs(buf, stdout);
+        if (g_lr_len + n <= LRING) {
+            int wake = !g_lr_len;
+            size_t t = (g_lr_head + g_lr_len) % LRING;
+            k = LRING - t < n ? LRING - t : n;
+            memcpy(g_lr + t, buf, k); memcpy(g_lr, buf + k, n - k);
+            g_lr_len += n; g_lt_queued++;
+            if (g_lr_len > g_lr_max) g_lr_max = g_lr_len;
+            LightLock_Unlock(&g_log_lock);
+            if (wake) LightEvent_Signal(&g_lt_ev);
+            st_out(_s);
+            return;
+        }
+        g_lt_direct++;
+        LightLock_Unlock(&g_log_lock);
+        LightLock_Lock(&g_io_lock);
+        lr_drain(1);
+        log_out(buf, n, 1);
+        LightLock_Unlock(&g_io_lock);
+        st_out(_s);
+        return;
+    }
     if (g_ldefer) {                             /* key logsync=0: run 626f showed the log call itself stalls frames (20-160 ms on the backend thread) */
         size_t n = strlen(buf);
         if (g_ldefer_len + n < LDEFER) { memcpy(g_ldefer + g_ldefer_len, buf, n); g_ldefer_len += n; LightLock_Unlock(&g_log_lock); st_out(_s); return; }
@@ -326,6 +423,7 @@ static void wd_fire(void)
     char b[320];
     int i, sent = 0, link_stage = !strcmp(g_wd_stage, "link: result files and @@DONE");
     snprintf(b, sizeof b, "WATCHDOG: stage \"%s\" did not finish in time (tick %u, render thread live %d, apt lost %d); ending the process now\n", g_wd_stage, (unsigned)g_ticks, g_rt_live, g_apt_lost);
+    if (g_lr && LightLock_TryLock(&g_io_lock) == 0) { lr_drain(0); LightLock_Unlock(&g_io_lock); }   /* queued lines reach the SD log before the WATCHDOG line (no console / link: they may be what is stuck) */
     if (LightLock_TryLock(&g_log_lock) == 0) { if (g_log) { fputs(b, g_log); fflush(g_log); } LightLock_Unlock(&g_log_lock); }   /* the holder may be the stuck thread: then only the link gets it */
     for (i = 0; i < 20; i++) {                    /* the ring is pushed with non-blocking sends; give the soc service up to 1 s */
         if (LightLock_TryLock(&g_lq_lock) == 0) {
@@ -753,6 +851,7 @@ static int cfg_line(char *line)
         else if (!strcmp(k, "skinsum")) setenv("ZERO_SKIN_SUM", v, 1);          /* task 6.27 diagnostic: checksum of every skin record at hand-off and at execution (lifetime check) */
         else if (!strcmp(k, "stackhw")) setenv("ZERO_STACKHW", v, 1);          /* task 6.27 diagnostic: stack high-water marks of the render and backend threads */
         else if (!strcmp(k, "logsync")) { if (!atoi(v) && !g_ldefer && !(g_ldefer = malloc(LDEFER))) plat_log("zero3ds: logsync=0: out of memory for the %u KiB log buffer, the log stays synchronous\n", LDEFER / 1024u); }   /* 0 = keep the log in RAM until shutdown */
+        else if (!strcmp(k, "logthr")) g_logthr = atoi(v);                       /* task 7.32: 1 = a writer thread does the log I/O (default in play mode), 0 = the calling thread does it */
         else if (!strcmp(k, "stall")) setenv("ZERO_STALL", v, 1);                    /* task 6.26: 1 = stall clocks (game / render / backend thread split, one log line per shown frame over 55 ms), 0 (default) = off */
         else if (!strcmp(k, "c3d_anchor")) setenv("ZERO_C3D_ANCHOR", v, 1);        /* task 6.26: 1 = the present grid of c3d_pace is anchored on the previous target (lost time is given back), 0 (default) = the previous submit */
         else if (!strcmp(k, "evcatch")) setenv("ZERO_EVCATCH", v, 1);               /* task 7.13: 0 = no catch-up of an event scene's lag behind its voice stream (the lag is still measured and logged, the governor still uses it); default 1 in play mode with asnd=1 and no input= */
@@ -996,7 +1095,7 @@ void plat_init(int argc, char **argv)
         else if (!any) {   /* task 7.30: installed from the HOME menu there is no argv and normally no run.txt: the recommended play settings (docs/run.txt.example of the public branch) */
             static const char *const cia_set[] = { "mode=play", "gfx=render", "audio=on", "dskip=1", "rthread=1", "c3d_wsplit=1", "c3d_split=20", "c3d_pace=2",
                 "c3d_stcache=1", "bksplit=1", "canon=1", "native=2", "texid=1", "logsync=1", "upcopy=1", "copylazy=1", "sdtidy=1", "asnd=1", "evsync=1", "idfast=1",
-                "skfast=2", "evcatch=1", "evstretch=1", "bmap=1", "gyro=1" };
+                "skfast=2", "evcatch=1", "evstretch=1", "bmap=1", "gyro=1", "bksnap=1", "rslots=6" };
             unsigned j;
             for (j = 0; j < sizeof cia_set / sizeof *cia_set; j++) { char w[64]; snprintf(w, sizeof w, "%s", cia_set[j]); cfg_line(w); }
             plat_log("CIA: no run.txt, built-in play settings\n");
@@ -1020,6 +1119,7 @@ void plat_init(int argc, char **argv)
     if (g_movietest[0] && g_mode == M_MENU) g_mode = M_PLAY;   /* movietest needs no menu: real pad, real time */
     if (g_mode == M_MENU && !g_quit) menu();   /* task 6.84: cardcopy=2 already set g_quit: no menu, rc 0 */
     if (g_quit) return;
+    log_thread_start();
     plat3ds_movie_init(g_mode == M_PLAY);
     /* play mode: the profiler costs about 0.7 ms per shown frame in heavy rooms and 800 KiB of heap (console h1/h0); the tools below need it */
     if (g_mode == M_PLAY && !getenv("ZERO_GTPROF") && !getenv("ZERO_MPROF") && !getenv("ZERO_STALL") && !getenv("ZERO_TICKCLOCK")) setenv("ZERO_GTPROF", "0", 1);
@@ -1325,6 +1425,7 @@ static void rt_start(void)
 #ifdef PORT_RENDER_TIMING
 extern uint64_t rt_acc[8], rt_tk[5];
 extern uint32_t rt_calls;
+extern int rt_on;
 /* task 6.27 diagnostic, key heartbeat=N (default 0 = off): every N intervals one line is appended to sdmc:/zero/hb.txt (fopen, write, fclose: the data is on the card when the process dies): interval, heap in use / arena / free
  * bytes, linear memory free, lowest linear and highest arena seen, skin arena counters. After a lost run the last line says how far the run came and what memory looked like. */
 static unsigned g_hb_lin_min = 0xffffffffu, g_hb_arena_max;
@@ -1503,11 +1604,25 @@ static void rt_tick_hook(uint32_t tick, int when)
  * its summary line), where the single-thread order (plat_shutdown, after the bench report) never does. bk_shutdown therefore still runs from plat_shutdown on the
  * game thread, after the render thread has been joined: nothing runs concurrently. Cause not found. */
 
+/* MEASUREMENT (task 7.31, only while gtprof is on): clock stamps around the parts of plat_vsync, one `vsync parts:` log line per 200 ticks (mean us per tick). The stamps
+ * cost two clock reads per part; they change no game state. total = the whole call from t0 to the end (the PACE sleep inside it is its own region, listed as pace). */
+enum { VP_FATAL, VP_MLOG, VP_GWBLK, VP_PACE, VP_PAD, VP_APT, VP_STATUS, VP_TOTAL, VP_N };
+static uint64_t g_vp[VP_N];
+#define VP(i, stmt) do { uint64_t _vp = gt_on ? ticks_now() : 0; stmt; if (gt_on) g_vp[i] += ticks_now() - _vp; } while (0)
+static void vp_report(void)
+{
+    static const char *const nm[VP_N] = { "fatal_take", "mlog_tick", "gw_block", "pace", "pad_scan", "apt", "status", "total" };
+    char b[256];
+    int n = 0, i;
+    for (i = 0; i < VP_N; i++) { n += snprintf(b + n, sizeof b - (size_t)n, " %s %.0f", nm[i], (double)t2us(g_vp[i]) / 200.0); g_vp[i] = 0; }
+    plat_log("vsync parts (task 7.31, us per tick over 200 ticks):%s\n", b);
+}
+
 uint32_t plat_vsync(void)
 {
     uint64_t t0;
     int gv;
-    fatal_take();
+    VP(VP_FATAL, fatal_take());
     if (g_ticks && g_ticks <= MAXT) gt_tick(g_ticks - 1);   /* task 6.18: the interval of this tick ends here */
     gv = gt_enter(GT_VSYNC);
     t0 = ticks_now();
@@ -1533,13 +1648,13 @@ uint32_t plat_vsync(void)
     g_gfx_last = hal_prof_gfx_us; g_io_last = g_io_total_us; g_au_last = hal_prof_audio_us; g_ioa_last = g_io_in_audio_us; g_t_last = t0;
     fp_check("plat_vsync");
     if (g_mode == M_PLAY) {
-        hal_mlog_tick();   /* task 7.19 */
-        gw_block(render_stats()->frames_drawn);
+        VP(VP_MLOG, hal_mlog_tick());   /* task 7.19 */
+        VP(VP_GWBLK, gw_block(render_stats()->frames_drawn));
         /* Task 5.3: clock pacing in every play configuration. It sleeps only when the tick is early against the absolute 60 Hz schedule, so a wait the
          * backend already did (SYNCDRAW, c3d_pace) is not waited twice, and a late tick (slow game, slow renderer) is never delayed. With the render thread
          * the gsp events belong to it (vblank waits of two threads would steal each other's wakeups). */
-        GT_CALL(PACE, pace_soft());
-        real_pad_scan();
+        VP(VP_PACE, GT_CALL(PACE, pace_soft()));
+        VP(VP_PAD, real_pad_scan());
         {   /* achieved tick rate, every 10 s: below 60 the game runs in slow motion (ticks are never skipped, audio gets underruns) */
             static uint64_t w0; static uint32_t n0, f0;
             uint64_t now = ticks_now();
@@ -1555,17 +1670,18 @@ uint32_t plat_vsync(void)
         hidScanInput();
         if ((hidKeysHeld() & (KEY_START | KEY_SELECT)) == (KEY_START | KEY_SELECT)) req_exit("START+SELECT");
     }
-    apt_hook_refresh();
-    if (!apt_loop()) req_exit("the system (HOME menu: close software, power button, lid)");
+    VP(VP_APT, apt_hook_refresh(); if (!apt_loop()) req_exit("the system (HOME menu: close software, power button, lid)"));
     if (g_quit && !g_rc && g_mode != M_PLAY) g_rc = 5;   /* stopped by START+SELECT or the system in a test / bench run (a user's exit from play mode is rc 0) */
     ++g_ticks;
     if (g_exit_at && g_ticks >= g_exit_at) req_exit("exit_at");
     if (g_fatal_at && g_fatal_on == 0 && g_ticks >= g_fatal_at) fatal_test();
     if (g_dump_at && !g_dump_fired && g_ticks >= g_dump_at) { g_dump_fired = 1; plat_log("dump: dump_at=%u reached: dump requested\n", (unsigned)g_dump_at); if (bk_c3d_dump_request) bk_c3d_dump_request(); }
     prof_tick(g_ticks);
-    if ((g_ticks % (g_mode == M_PLAY ? 30u : 250u)) == 0) status();
+    if ((g_ticks % (g_mode == M_PLAY ? 30u : 250u)) == 0) VP(VP_STATUS, status());
     if (g_ticks <= MAXT) g_vs_us[g_ticks - 1] = (uint32_t)t2us(ticks_now() - t0);
+    if (gt_on) g_vp[VP_TOTAL] += ticks_now() - t0;
     gt_leave(gv);
+    if (gt_on && g_ticks % 200 == 0) vp_report();
     return g_ticks;
 }
 
@@ -2053,6 +2169,7 @@ static void rt_report(FILE *b, uint32_t from, uint32_t n)
         for (j = 0; j < 1000; j++) s += ticks_now();
         t1 = ticks_now();
         rd = (double)t2us(t1 - t0) / 1000.0;
+        if (!rt_on) RL("timing hooks: off (play mode without gtprof)\n"); else
         RL("timing hooks: %u hook calls (%.1f per tick), one clock read %.2f us => about %.3f ms per tick of hook overhead inside the numbers above%s\n",
            (unsigned)rt_calls, g_ticks ? (double)rt_calls / g_ticks : 0.0, rd, g_ticks ? (double)rt_calls * 2.0 * rd / 1000.0 / g_ticks : 0.0, s ? "" : "!");
         RL("HAL region hooks (task 6.3): %u calls (%.1f per tick) => about %.3f ms per tick, spread over the regions (each call is one clock read)\n",
@@ -2303,6 +2420,7 @@ static void link_finish(void)
 void plat_shutdown(void)
 {
     LightLock_Lock(&g_log_lock); log_undefer_locked(); LightLock_Unlock(&g_log_lock);   /* key logsync=0 */
+    log_thread_stop();                                 /* task 7.32: the report, fatal, @@DONE and every later line go out on the calling thread */
     static int done;
     end_claim();
     if (done) return;
@@ -2465,6 +2583,7 @@ int main(int argc, char **argv)
     if (getenv("ZERO_MPROF") && atoi(getenv("ZERO_MPROF")) > 0) mp_init(atoi(getenv("ZERO_MPROF")), g_ingame_from);   /* task 6.22 */
     if (getenv("ZERO_STALL") && atoi(getenv("ZERO_STALL")) > 0) { if (!gt_on) gt_init(); st_init(atoi(getenv("ZERO_STALL"))); }   /* task 6.26: needs the game-thread split */
     if (getenv("ZERO_TICKCLOCK") && atoi(getenv("ZERO_TICKCLOCK"))) { if (!gt_on) gt_init(); tc_init(); }   /* task 6.73 */
+    if (g_mode == M_PLAY && !gt_on) rt_on = 0;   /* task 7.31: the render-thread hooks (a clock syscall each) follow gtprof */
     if (!g_quit && !strcmp(g_gfx, "render")) rt_start();   /* after the big blocks: the baseline is what the game already holds */
     if (!g_quit) {
         if (g_mode == M_UNIT) {

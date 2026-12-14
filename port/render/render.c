@@ -1467,6 +1467,7 @@ void render_3d_issued(uint32_t draws, uint32_t tris)
 #ifdef PORT_RENDER_TIMING                              /* task 2.4a: see rtime.h */
 uint64_t rt_acc[8], rt_tk[5], rt_last;
 uint32_t rt_cat, rt_calls;
+int rt_on = 1;
 static void on_vertex_t(void *u, const GfxVertex *v)
 {
     uint32_t o = 0;
