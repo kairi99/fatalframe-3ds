@@ -391,8 +391,15 @@ void __wrap___libctru_exit(int rc)
     if ((!__system_retAddr && !g_relaunch) || g_fatal_live) { svcExitProcess(); for (;;) { } }
     __real___libctru_exit(rc);
 }
+/* Stick range. The game's viewfinder turns fast only above 125 of 127 (camera.c SetFinderRot) and runs only at 127 (PlyrLeverInputChk): a DualShock reaches that
+ * well before its end stop. The Circle Pad nominally ends at 156 raw units, but a real one may stop short on one side, so full deflection is g_stick_max raw units. */
+static int g_stick_max = 128;
+static short g_stick_ext[8];   /* raw extremes seen this session: Circle Pad left, right, down, up, then the C-Stick */
+
 static void req_exit(const char *why)
 {
+    plat_log("pad: raw stick extremes this session: Circle Pad left %d right %d down %d up %d, C-Stick left %d right %d down %d up %d (full deflection at %d)\n",
+             g_stick_ext[0], g_stick_ext[1], g_stick_ext[2], g_stick_ext[3], g_stick_ext[4], g_stick_ext[5], g_stick_ext[6], g_stick_ext[7], g_stick_max);
     if (g_quit) return;
     g_exit_why = why;
     g_quit = 1;
@@ -586,6 +593,7 @@ static int cfg_line(char *line)
     {
         if (!strcmp(k, "mode")) g_mode = !strcmp(v, "play") ? M_PLAY : !strcmp(v, "test") ? M_TEST
                                        : !strcmp(v, "bench") ? M_BENCH : !strcmp(v, "unit") ? M_UNIT : g_mode;
+        else if (!strcmp(k, "stickmax")) { if (atoi(v) >= 60 && atoi(v) <= 160) g_stick_max = atoi(v); }   /* raw stick units that count as full deflection (default 128) */
         else if (!strcmp(k, "gyro")) setenv("ZERO_GYRO", v, 1);                      /* task 7.27: 0 off (default), 1 gyro aims the viewfinder, 2 also the flashlight (right stick) outside it */
         else if (!strcmp(k, "gyro_sens")) setenv("ZERO_GYRO_SENS", v, 1);            /* stick units per degree/s (default 2.0) */
         else if (!strcmp(k, "gyro_dead")) setenv("ZERO_GYRO_DEAD", v, 1);            /* dead zone, degrees/s (default 4) */
@@ -1097,7 +1105,26 @@ int hal_finder_up(void) __attribute__((weak));
 static int g_gy_mode, g_gy_invx = 1, g_gy_invy, g_gy_axes;   /* invx 1: the direction the user confirmed on play714 */
 static float g_gy_sens = 3.0f, g_gy_dead = 4.0f, g_gy_coef = 1.0f / 14.375f;
 static float g_gy_bias[3];
-static int g_gy_have, g_gy_still;
+/* GYBIAS-BEGIN (the host check tools/3ds/gybias_test.sh compiles this block)
+ * Rest offset of the gyro. The console is still when every axis stays inside a 3 dps band and under 20 dps for 30 ticks; the bias then moves a quarter of the way
+ * to the middle of that band. Until 2026-12-13 the bias started at the first reading and followed only readings within 2 dps of itself: a console that was moving
+ * at the first reading kept a wrong bias for the whole session (owner's logs: -26.8 and -36.1 dps), which pushed the viewfinder one way. */
+static float g_gy_lo[3], g_gy_hi[3];
+static int g_gy_still;
+static void gyro_bias(const float raw[3], float coef)   /* raw units; coef = dps per raw unit */
+{
+    int i, moved = 0;
+    for (i = 0; i < 3; i++) {
+        if (!g_gy_still || raw[i] < g_gy_lo[i]) g_gy_lo[i] = raw[i];
+        if (!g_gy_still || raw[i] > g_gy_hi[i]) g_gy_hi[i] = raw[i];
+        if ((g_gy_hi[i] - g_gy_lo[i]) * coef > 3.0f || fabsf(raw[i]) * coef > 20.0f) moved = 1;
+    }
+    if (moved) { g_gy_still = 0; return; }
+    if (++g_gy_still < 30) return;
+    for (i = 0; i < 3; i++) g_gy_bias[i] += ((g_gy_lo[i] + g_gy_hi[i]) * 0.5f - g_gy_bias[i]) * 0.25f;
+    g_gy_still = 0;
+}
+/* GYBIAS-END */
 static uint32_t g_gy_n, g_gy_act; static int g_gy_max;
 
 static void gyro_init(void)
@@ -1132,13 +1159,8 @@ static void gyro_apply(void)
     uint8_t *px, *py;
     hidGyroRead(&gr);
     raw[0] = gr.x; raw[1] = gr.y; raw[2] = gr.z;
-    if (!g_gy_have) { for (i = 0; i < 3; i++) g_gy_bias[i] = raw[i]; g_gy_have = 1; }
-    /* drift: while all three axes sit within 2 dps of the bias (console still) the bias follows the reading slowly (1/64 per tick) */
+    gyro_bias(raw, g_gy_coef);
     for (i = 0; i < 3; i++) d[i] = raw[i] - g_gy_bias[i];
-    if (fabsf(d[0]) < 2.0f / g_gy_coef && fabsf(d[1]) < 2.0f / g_gy_coef && fabsf(d[2]) < 2.0f / g_gy_coef) {
-        if (g_gy_still < 30) g_gy_still++;
-        else for (i = 0; i < 3; i++) g_gy_bias[i] += d[i] / 64.0f;
-    } else g_gy_still = 0;
     {   static const unsigned char ya[4] = { 1, 2, 1, 2 }, pa[4] = { 0, 0, 2, 1 };   /* axis index in raw[]: 0 x, 1 y, 2 z */
         yaw = d[ya[g_gy_axes]] * g_gy_coef; pit = d[pa[g_gy_axes]] * g_gy_coef;
     }
@@ -1191,7 +1213,9 @@ static void real_pad_scan(void)
     g_real_pad.buttons = b;
     hidCircleRead(&cp);
     irrstCstickRead(&cs);
-#define AX(x) ((uint8_t)((v = 128 + ((x) * 127) / 156) < 0 ? 0 : v > 255 ? 255 : v))
+#define EXT(i, x) do { if ((x) < g_stick_ext[i]) g_stick_ext[i] = (x); if ((x) > g_stick_ext[(i) + 1]) g_stick_ext[(i) + 1] = (x); } while (0)
+    EXT(0, cp.dx); EXT(2, cp.dy); EXT(4, cs.dx); EXT(6, cs.dy);
+#define AX(x) ((uint8_t)((v = 128 + ((x) * 128) / g_stick_max) < 0 ? 0 : v > 255 ? 255 : v))
     g_real_pad.lx = AX(cp.dx); g_real_pad.ly = AX(-cp.dy);
     g_real_pad.rx = AX(cs.dx); g_real_pad.ry = AX(-cs.dy);
     if (g_gy_mode && g_mode == M_PLAY) gyro_apply();

@@ -12,5 +12,5 @@ if [ -n "$DISC" ]; then set -- --disc "$DISC"; else set -- --no-disc; fi
 MAKEROM=$(cd "$ROOT" && uv run python -c "import sys; sys.path.insert(0, 'tools/3ds/banner'); import fetch; print(fetch.tool('makerom', sys.argv[1]))" "$ROOT/build/tools")
 # title version = commit count: HOME keeps its cached banner until the installed version changes (owner saw the old banner after a reinstall)
 VER=$(( $(git -C "$ROOT" rev-list --count HEAD 2>/dev/null || echo 1) % 65536 ))
-"$MAKEROM" -f cia -o "$OUT/zero3ds.cia" -elf "$ELF" -rsf "$HERE/zero3ds.rsf" -icon "$OUT/banner/icon.smdh" -banner "$OUT/banner/banner.bnr" -target t -ver "$VER"
+"$MAKEROM" -f cia -o "$OUT/zero3ds.cia" -elf "$ELF" -rsf "$HERE/zero3ds.rsf" -icon "$OUT/banner/icon.smdh" -banner "$OUT/banner/banner.bnr" -target t -major $(( (VER >> 4) & 63 )) -micro $(( VER & 15 ))   # makerom takes the minor field from the NCCH (0): count goes in major.micro. shortcut: wraps at 1024 commits, then set RemasterVersion too
 ls -l "$OUT/zero3ds.cia"

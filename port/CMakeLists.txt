@@ -61,6 +61,9 @@ endif()
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # 3DS fallback variant (task 2.1b): the big emulated-memory blocks are allocated at start-up instead of living in .bss.
 option(PORT_EE_HEAP "allocate EE RAM / far block / GS memory / IOP RAM / sound RAM in the heap" OFF)
+if(PORT_CIA AND NOT PORT_EE_HEAP)   # a HOME-menu build without it hangs at the splash screen on the console
+  message(FATAL_ERROR "PORT_CIA needs -DPORT_EE_HEAP=ON")
+endif()
 if(PORT_EE_HEAP)
   add_compile_definitions(PORT_EE_HEAP=1)
 endif()

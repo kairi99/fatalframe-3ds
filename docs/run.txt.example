@@ -27,3 +27,5 @@ evstretch=1
 bmap=1
 # gyro aims the viewfinder (gyro=2 also aims the flashlight); 0 = off
 gyro=1
+# raw stick units that count as full deflection (60..160). Lower it if the camera turns slowly one way with the stick pushed fully
+#stickmax=128
